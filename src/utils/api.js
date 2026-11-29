@@ -6,8 +6,6 @@ export const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 async function request(path, { method = "GET", body, token, isFormData } = {}) {
   const headers = {};
   if (!isFormData) headers["Content-Type"] = "application/json";
-  // The website authenticates via the login cookie, so a real
-  // token is only sent when one is actually provided (e.g. mobile).
   if (token && token !== "cookie") headers["Authorization"] = `Bearer ${token}`;
 
   let res;
@@ -20,7 +18,7 @@ async function request(path, { method = "GET", body, token, isFormData } = {}) {
     });
   } catch {
     const error = new Error(
-      "Cannot reach the server. Check your internet connection and try again.",
+      "No network. Check your internet connection and try again.",
     );
     error.code = "NETWORK_ERROR";
     throw error;
@@ -35,8 +33,6 @@ async function request(path, { method = "GET", body, token, isFormData } = {}) {
     error.retryAfterSeconds = data.retryAfterSeconds;
     error.attemptsLeft = data.attemptsLeft;
 
-    // A service an administrator has switched off. Tell the popup that sits at
-    // the top of the app, so the member sees the notice wherever they clicked.
     if (data.code === "SERVICE_UNAVAILABLE") {
       error.service = data.service;
       window.dispatchEvent(

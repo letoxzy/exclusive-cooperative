@@ -7,6 +7,8 @@ import { requirePermission } from "../middleware/adminPermission.js";
 import { creditPaystackSavingsPayment } from "../utils/paystackSavingsSettlement.js";
 import { creditPaystackLoanRepayment } from "../utils/loanRepaymentSettlement.js";
 import { audit } from "../utils/audit.js";
+import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import { MEMBERSHIP_FEE_TYPE, creditMembershipFee } from "../utils/membershipFee.js";
 
 const router = express.Router();
 router.use(protect, adminOnly);
@@ -79,6 +81,11 @@ router.get("/paystack", requirePermission("reconciliation.view"), async (req, re
       .lean();
     const loanByRef = new Map(loanOurs.map((t) => [t.reference, t]));
 
+    const feeOurs = await MembershipFeePayment.find({ reference: { $in: refs } })
+      .select("reference amountPaid status")
+      .lean();
+    const feeByRef = new Map(feeOurs.map((t) => [t.reference, t]));
+
     const missingInSystem = [];
     const amountMismatch = [];
     let matched = 0;
@@ -92,6 +99,28 @@ router.get("/paystack", requirePermission("reconciliation.view"), async (req, re
         continue;
       }
       paystackTotalKobo += Number(r.amount || 0);
+      if (r.metadata?.type === MEMBERSHIP_FEE_TYPE) {
+        const feeMine = feeByRef.get(r.reference);
+        if (!feeMine || feeMine.status === "pending") {
+          missingInSystem.push({
+            reference: r.reference,
+            amount: Number(r.amount || 0) / 100,
+            paidAt: r.paid_at || r.paidAt || null,
+            email: r.customer?.email || "",
+            userId: r.metadata.userId,
+            kind: MEMBERSHIP_FEE_TYPE,
+          });
+        } else if (Math.round(Number(feeMine.amountPaid || 0) * 100) !== Number(r.amount || 0)) {
+          amountMismatch.push({
+            reference: r.reference,
+            paystackAmount: Number(r.amount || 0) / 100,
+            recordedAmount: feeMine.amountPaid,
+          });
+        } else {
+          matched++;
+        }
+        continue;
+      }
       if (r.metadata?.type === "loan_repayment") {
         const loanMine = loanByRef.get(r.reference);
         if (!loanMine) {
@@ -155,7 +184,14 @@ router.get("/paystack", requirePermission("reconciliation.view"), async (req, re
     })
       .select("reference amount overpaidAmount createdAt")
       .lean();
+    const recordedFees = await MembershipFeePayment.find({
+      status: { $in: ["paid", "underpaid"] },
+      paidAt: { $gte: win.from, $lte: win.to },
+    })
+      .select("reference amountPaid paidAt")
+      .lean();
     const notInPaystack = [
+      ...recordedFees.map((t) => ({ reference: t.reference, amount: t.amountPaid, recordedAt: t.paidAt })),
       ...recorded.map((t) => ({ reference: t.reference, amount: t.amount, recordedAt: t.createdAt })),
       ...recordedLoan.map((t) => ({
         reference: t.reference,
@@ -205,6 +241,27 @@ router.post("/paystack/credit", requirePermission("reconciliation.credit"), asyn
     if (!userId) {
       return res.status(400).json({
         message: "This payment has no member attached, so it cannot be credited automatically.",
+      });
+    }
+
+    // A membership fee is recorded as a fee, never credited as savings.
+    if (body.data.metadata?.type === MEMBERSHIP_FEE_TYPE) {
+      const feeResult = await creditMembershipFee({
+        userId,
+        amount: Number(body.data.amount || 0) / 100,
+        reference,
+      });
+
+      await audit(req, "reconciliation.credit", "MembershipFeePayment", reference, {
+        userId,
+        amount: feeResult.amount,
+        needsRefund: feeResult.needsRefund,
+        alreadyProcessed: feeResult.alreadyProcessed,
+      });
+
+      return res.json({
+        status: feeResult.alreadyProcessed ? "already_processed" : "credited",
+        amount: feeResult.amount,
       });
     }
 

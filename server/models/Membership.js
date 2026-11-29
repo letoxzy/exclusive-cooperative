@@ -53,6 +53,12 @@ const membershipSchema = new mongoose.Schema(
     signatureUrl: String,
     declarationPhone: String,
 
+    // Set by the server only. Empty on applications made before the fee
+    // feature existed and on members added by the office.
+    feeStatus: { type: String, enum: ["not-required", "paid"] },
+    feeAmount: Number,
+    feeReference: String,
+
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   },
   { timestamps: true }

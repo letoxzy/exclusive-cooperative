@@ -25,6 +25,7 @@ import GalleryManagement from "../components/admin/GalleryManagement";
 import LedgerPanel from "../components/admin/LedgerPanel";
 import StatisticsPanel from "../components/admin/StatisticsPanel";
 import ServiceControlsPanel from "../components/admin/ServiceControlsPanel";
+import MembershipFeePanel from "../components/admin/MembershipFeePanel";
 import ManualContributionsPanel from "../components/admin/ManualContributionsPanel";
 import AuditLogPanel from "../components/admin/AuditLogPanel";
 import DeletionRequestsPanel from "../components/admin/DeletionRequestsPanel";
@@ -2482,6 +2483,8 @@ function AdminDashboard() {
           </button>
         </div>
 
+        <MembershipFeePanel token={user.token} />
+
         <section className="admin-card">
           <div className="admin-list-toolbar">
             <div className="admin-search-wrap">
@@ -2582,6 +2585,14 @@ function AdminDashboard() {
                         <span className={`status-badge ${a.status}`}>
                           {a.status}
                         </span>
+                        {a.feeStatus === "paid" && (
+                          <>
+                            <br />
+                            <span className="muted">
+                              Fee paid ₦{Number(a.feeAmount || 0).toLocaleString()}
+                            </span>
+                          </>
+                        )}
                       </td>
 
                       <td className="actions-cell">
@@ -3678,7 +3689,12 @@ function AdminDashboard() {
         return <StatisticsPanel token={user.token} />;
 
       case "services":
-        return <ServiceControlsPanel token={user.token} />;
+        return (
+          <>
+            <ServiceControlsPanel token={user.token} />
+            {can("membership.fee") && <MembershipFeePanel token={user.token} />}
+          </>
+        );
 
       case "manualsavings":
         return <ManualContributionsPanel token={user.token} />;

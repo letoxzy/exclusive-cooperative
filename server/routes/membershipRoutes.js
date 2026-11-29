@@ -4,6 +4,9 @@ import multer from "multer";
 import Membership from "../models/Membership.js";
 import User from "../models/User.js";
 import Notification from "../models/Notification.js";
+import MembershipDraft from "../models/MembershipDraft.js";
+import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import { getMembershipFeeSettings, syncMembershipFee } from "../utils/membershipFee.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { memberOnly } from "../middleware/membershipMiddleware.js";
 import { uploadBufferToCloudinary } from "../utils/cloudinaryUpload.js";
@@ -12,7 +15,170 @@ const router = express.Router();
 
 // Files are held in memory just long enough to stream to Cloudinary —
 // never written to disk.
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 2, fields: 80, fieldSize: 20 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (String(file.mimetype || "").startsWith("image/")) return cb(null, true);
+    const err = new Error("Please upload an image file.");
+    err.status = 400;
+    cb(err);
+  },
+});
+
+const imageFields = upload.fields([
+  { name: "passportPhoto", maxCount: 1 },
+  { name: "signature", maxCount: 1 },
+]);
+
+const uploadImages = (req, res, next) =>
+  imageFields(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ message: "Each image must be 10MB or smaller." });
+    }
+    return res.status(err.status || 400).json({ message: err.message });
+  });
+
+// Everything an applicant may fill in. Anything else sent by a client (status,
+// user, fee fields, image links...) is ignored.
+const APPLICATION_FIELDS = [
+  "fullName", "gender", "phone", "email", "employmentStatus", "employmentOther",
+  "lga", "dob", "maritalStatus", "whatsapp", "occupation", "stateOfOrigin", "address",
+  "frequency", "voluntarySavings", "referralSource", "proposedAmount", "startDate",
+  "membershipCategory", "membershipType",
+  "kinName", "kinPhone", "kinAddress", "kinRelationship", "kinAltPhone", "kinEmail",
+  "beneficiaryName", "beneficiaryPhone", "beneficiaryAddress", "beneficiaryRelationship",
+  "declarationName", "declarationDate", "declarationPhone",
+];
+
+async function uploadMembershipImages(files) {
+  const send = (file) =>
+    file
+      ? uploadBufferToCloudinary(file.buffer, { folder: "exclusive-cooperative/membership" })
+      : Promise.resolve(null);
+  const [passport, signature] = await Promise.all([
+    send(files?.passportPhoto?.[0]),
+    send(files?.signature?.[0]),
+  ]);
+  return { passportPhotoUrl: passport?.secure_url, signatureUrl: signature?.secure_url };
+}
+
+const clampStep = (value) => {
+  const n = Math.trunc(Number(value));
+  return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : null;
+};
+
+const draftPayload = (draft) =>
+  draft
+    ? {
+        data: draft.data || {},
+        step: draft.step || 1,
+        maxStep: Math.max(draft.maxStep || 1, draft.step || 1),
+        passportPhotoUrl: draft.passportPhotoUrl || "",
+        signatureUrl: draft.signatureUrl || "",
+        updatedAt: draft.updatedAt,
+      }
+    : null;
+
+// GET /api/membership/draft  -> { draft: {...} | null }
+router.get("/draft", protect, memberOnly, async (req, res) => {
+  try {
+    const draft = await MembershipDraft.findOne({ user: req.user._id }).lean();
+    res.json({ draft: draftPayload(draft) });
+  } catch (err) {
+    console.error("Load membership draft error:", err);
+    res.status(500).json({ message: "Could not load your saved application." });
+  }
+});
+
+// PUT /api/membership/draft   (JSON, or multipart when an image is included)
+// Saves whatever has been filled in so far. Nothing is required, and only the
+// fields that are sent are changed.
+router.put("/draft", protect, memberOnly, uploadImages, async (req, res) => {
+  try {
+    if (await Membership.exists({ user: req.user._id })) {
+      return res.status(409).json({
+        code: "ALREADY_SUBMITTED",
+        message: "Your membership application has already been submitted.",
+      });
+    }
+
+    const body = req.body || {};
+    const set = {};
+
+    for (const field of APPLICATION_FIELDS) {
+      const value = body[field];
+      if (typeof value === "string" || typeof value === "number") {
+        set[`data.${field}`] = String(value).slice(0, 1000);
+      }
+    }
+    if (body.agreed !== undefined) {
+      set["data.agreed"] = body.agreed === true || body.agreed === "true";
+    }
+
+    const step = clampStep(body.step);
+    if (step) set.step = step;
+    const maxStep = clampStep(body.maxStep);
+
+    const images = await uploadMembershipImages(req.files);
+    if (images.passportPhotoUrl) set.passportPhotoUrl = images.passportPhotoUrl;
+    if (images.signatureUrl) set.signatureUrl = images.signatureUrl;
+
+    const update = {};
+    if (Object.keys(set).length) update.$set = set;
+    if (maxStep) update.$max = { maxStep };
+    if (!update.$set && !update.$max) update.$set = { updatedAt: new Date() };
+
+    const save = () =>
+      MembershipDraft.findOneAndUpdate({ user: req.user._id }, update, {
+        new: true,
+        upsert: true,
+        // A default for the whole "data" object would clash with setting
+        // "data.<field>" on the first save. Missing values are filled in below.
+        setDefaultsOnInsert: false,
+      }).lean();
+
+    let draft;
+    try {
+      draft = await save();
+    } catch (err) {
+      if (err?.code !== 11000) throw err; // two first saves at once
+      draft = await save();
+    }
+
+    res.json({ draft: draftPayload(draft) });
+  } catch (err) {
+    console.error("Save membership draft error:", err);
+    res.status(500).json({ message: "Could not save your draft. Please try again." });
+  }
+});
+
+// GET /api/membership/fee
+// Whether this applicant has to pay before submitting, and whether they have.
+router.get("/fee", protect, memberOnly, async (req, res) => {
+  try {
+    const [settings, application] = await Promise.all([
+      getMembershipFeeSettings(),
+      Membership.exists({ user: req.user._id }),
+    ]);
+    const payment = application ? null : await syncMembershipFee(req.user._id);
+
+    res.set("Cache-Control", "no-store");
+    res.json({
+      enabled: settings.enabled,
+      amount: settings.enabled ? settings.amount : 0,
+      paid: Boolean(payment),
+      required: settings.enabled && !payment && !application,
+      payment: payment
+        ? { amount: payment.amountPaid, reference: payment.reference, paidAt: payment.paidAt }
+        : null,
+    });
+  } catch (err) {
+    console.error("Membership fee status error:", err);
+    res.status(500).json({ message: "Could not check the membership fee." });
+  }
+});
 
 // GET /api/membership/me
 router.get("/me", protect, memberOnly, async (req, res) => {
@@ -112,7 +278,7 @@ router.post(
   protect,
   memberOnly,
   requireService("membership_applications"),
-  upload.fields([{ name: "passportPhoto" }, { name: "signature" }]),
+  uploadImages,
   async (req, res) => {
     try {
       const existing = await Membership.findOne({ user: req.user._id });
@@ -136,39 +302,65 @@ router.post(
         });
       }
 
-      const passportFile = req.files?.passportPhoto?.[0];
-      const signatureFile = req.files?.signature?.[0];
+      // While the office has the fee switched on, nothing is accepted until
+      // Paystack has confirmed this account's payment.
+      const feeSettings = await getMembershipFeeSettings();
+      const feePayment = await syncMembershipFee(req.user._id);
 
-      const [passportResult, signatureResult] = await Promise.all([
-        passportFile
-          ? uploadBufferToCloudinary(passportFile.buffer, {
-              folder: "exclusive-cooperative/membership",
-            })
-          : Promise.resolve(null),
-        signatureFile
-          ? uploadBufferToCloudinary(signatureFile.buffer, {
-              folder: "exclusive-cooperative/membership",
-            })
-          : Promise.resolve(null),
+      if (feeSettings.enabled && !feePayment) {
+        return res.status(402).json({
+          code: "MEMBERSHIP_FEE_REQUIRED",
+          amount: feeSettings.amount,
+          message: `Please pay the membership fee of ₦${feeSettings.amount.toLocaleString()} before submitting your application. If you do not see a payment button, update the app or use the website.`,
+        });
+      }
+
+      const fields = {};
+      for (const field of APPLICATION_FIELDS) {
+        const value = req.body[field];
+        if (typeof value === "string" && value !== "") fields[field] = value;
+      }
+
+      // Images picked just now win; otherwise use the ones saved in the draft.
+      const [images, draft] = await Promise.all([
+        uploadMembershipImages(req.files),
+        MembershipDraft.findOne({ user: req.user._id }).lean(),
       ]);
 
       const application = await Membership.create({
-        ...req.body,
+        ...fields,
         user: req.user._id,
-        passportPhotoUrl: passportResult?.secure_url,
-        signatureUrl: signatureResult?.secure_url,
+        passportPhotoUrl: images.passportPhotoUrl || draft?.passportPhotoUrl || undefined,
+        signatureUrl: images.signatureUrl || draft?.signatureUrl || undefined,
+        feeStatus: feePayment ? "paid" : "not-required",
+        feeAmount: feePayment ? feePayment.amountPaid : 0,
+        feeReference: feePayment?.reference,
       });
 
-      await Notification.create({
-        user: req.user._id,
-        type: "membership",
-        title: "Membership Application Submitted",
-        message:
-          "Your membership application has been submitted and is awaiting review.",
-      });
+      // The application is saved. A problem with the tidying up below must not
+      // tell the applicant that submitting failed.
+      try {
+        if (feePayment) {
+          await MembershipFeePayment.updateOne(
+            { _id: feePayment._id },
+            { $set: { application: application._id } }
+          );
+        }
+        await MembershipDraft.deleteOne({ user: req.user._id });
+        await Notification.create({
+          user: req.user._id,
+          type: "membership",
+          title: "Membership Application Submitted",
+          message:
+            "Your membership application has been submitted and is awaiting review.",
+        });
+      } catch (cleanupError) {
+        console.error("After membership submission:", cleanupError);
+      }
 
       res.status(201).json(application);
     } catch (err) {
+      console.error("Submit membership error:", err);
       res.status(500).json({ message: err.message });
     }
   }

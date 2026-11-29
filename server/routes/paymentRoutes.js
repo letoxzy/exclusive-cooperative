@@ -11,6 +11,14 @@ import { memberOnly, requireApprovedMember } from "../middleware/membershipMiddl
 import { getContributionStatus } from "../utils/contributionRules.js";
 import { creditPaystackSavingsPayment } from "../utils/paystackSavingsSettlement.js";
 import { creditPaystackLoanRepayment } from "../utils/loanRepaymentSettlement.js";
+import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import {
+  MEMBERSHIP_FEE_TYPE,
+  creditMembershipFee,
+  getMembershipFeeSettings,
+  syncMembershipFee,
+  verifyWithPaystack,
+} from "../utils/membershipFee.js";
 
 const router = express.Router();
 const PAYSTACK_BASE = "https://api.paystack.co";
@@ -299,6 +307,146 @@ router.post("/paystack/loan-repayment/initialize", protect, memberOnly, requireS
   }
 });
 
+// POST /api/payments/paystack/membership-fee/initialize   { mobile?, returnUrl? }
+// For applicants (not yet approved members). The amount always comes from the
+// office setting, never from the client.
+router.post(
+  "/paystack/membership-fee/initialize",
+  protect,
+  memberOnly,
+  requireService("membership_applications"),
+  requireService("payments"),
+  async (req, res) => {
+    try {
+      const { mobile, returnUrl } = req.body || {};
+
+      if (await Membership.exists({ user: req.user._id })) {
+        return res.status(400).json({ message: "You already have a membership application on file." });
+      }
+
+      const settings = await getMembershipFeeSettings();
+      if (!settings.enabled) {
+        return res.status(400).json({
+          code: "FEE_NOT_REQUIRED",
+          message: "No membership fee is required right now. You can submit your application.",
+        });
+      }
+
+      if (await syncMembershipFee(req.user._id)) {
+        return res.status(409).json({
+          code: "FEE_ALREADY_PAID",
+          message: "You have already paid the membership fee. You can submit your application.",
+        });
+      }
+
+      const appReturn = safeAppReturnUrl(returnUrl) || "exclusivecooperative://payment-callback";
+      const callbackUrl = mobile
+        ? `${publicApiBase(req)}/api/payments/paystack/mobile-return?r=${encodeURIComponent(appReturn)}`
+        : `${process.env.CLIENT_URL}/membership/payment-callback`;
+
+      const response = await fetch(`${PAYSTACK_BASE}/transaction/initialize`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: req.user.email,
+          amount: Math.round(settings.amount * 100),
+          currency: "NGN",
+          callback_url: callbackUrl,
+          metadata: {
+            userId: req.user._id.toString(),
+            type: MEMBERSHIP_FEE_TYPE,
+            platform: mobile ? "mobile" : "web",
+            custom_fields: [
+              { display_name: "Payment for", variable_name: "payment_for", value: "Membership fee" },
+            ],
+          },
+        }),
+      });
+
+      const data = await response.json();
+      if (!data.status) {
+        return res.status(400).json({ message: data.message || "Could not start payment" });
+      }
+
+      // Saved BEFORE the member can pay: a payment only counts if it matches
+      // a checkout recorded here.
+      await MembershipFeePayment.create({
+        user: req.user._id,
+        reference: data.data.reference,
+        amount: settings.amount,
+      });
+
+      res.json({
+        authorizationUrl: data.data.authorization_url,
+        reference: data.data.reference,
+        amount: settings.amount,
+      });
+    } catch (err) {
+      console.error("Paystack membership fee initialize error:", err);
+      res.status(500).json({ message: "Could not start payment. Please try again." });
+    }
+  }
+);
+
+// GET /api/payments/paystack/membership-fee/verify/:reference
+router.get("/paystack/membership-fee/verify/:reference", protect, memberOnly, async (req, res) => {
+  const { reference } = req.params;
+
+  try {
+    const record = await MembershipFeePayment.findOne({ reference });
+    // Someone else's reference must look like it doesn't exist.
+    if (!record || String(record.user) !== String(req.user._id)) {
+      return res.status(404).json({ message: "Payment not found." });
+    }
+
+    const answer = (payment, alreadyProcessed) => {
+      if (payment.needsRefund) {
+        return res.status(400).json({
+          code: "FEE_NEEDS_REFUND",
+          message: `We received ₦${Number(payment.amountPaid).toLocaleString()} but it could not be used for your membership fee. Please contact the cooperative office about a refund. Reference: ${reference}`,
+        });
+      }
+      return res.json({
+        kind: MEMBERSHIP_FEE_TYPE,
+        status: alreadyProcessed ? "already_processed" : "success",
+        amount: payment.amountPaid,
+      });
+    };
+
+    if (record.status !== "pending") return answer(record, true);
+
+    const data = await verifyWithPaystack(reference);
+    if (!data || data.status !== "success") {
+      return res.status(400).json({ message: "Payment was not successful" });
+    }
+    if (
+      data.metadata?.type !== MEMBERSHIP_FEE_TYPE ||
+      String(data.metadata?.userId || "") !== String(req.user._id)
+    ) {
+      return res.status(403).json({ message: "This payment does not belong to your account." });
+    }
+    if (data.currency && data.currency !== "NGN") {
+      return res.status(400).json({ message: "Unsupported payment currency." });
+    }
+
+    const result = await creditMembershipFee({
+      userId: req.user._id,
+      amount: Number(data.amount || 0) / 100,
+      reference,
+    });
+
+    return answer(result.payment, result.alreadyProcessed);
+  } catch (err) {
+    console.error("Paystack membership fee verify error:", err);
+    res.status(500).json({
+      message: "We could not confirm this payment right now. Please try again shortly.",
+    });
+  }
+});
+
 // GET /api/payments/paystack/receipt/:reference
 // Returns receipt data for a successful Paystack savings payment owned by the member.
 router.get("/paystack/receipt/:reference", protect, requireApprovedMember, async (req, res) => {
@@ -407,6 +555,16 @@ router.get("/paystack/verify/:reference", protect, requireApprovedMember, async 
     // Paystack returns the amount in kobo.
     const amount = data.data.amount / 100;
 
+    // A membership fee is never savings.
+    if (data.data.metadata?.type === MEMBERSHIP_FEE_TYPE) {
+      const feeResult = await creditMembershipFee({ userId: req.user._id, amount, reference });
+      return res.json({
+        kind: MEMBERSHIP_FEE_TYPE,
+        status: feeResult.alreadyProcessed ? "already_processed" : "success",
+        amount: feeResult.amount,
+      });
+    }
+
     // Loan repayments are settled against the loan, never as savings.
     if (data.data.metadata?.type === "loan_repayment") {
       const loanResult = await creditPaystackLoanRepayment({
@@ -508,6 +666,12 @@ router.post("/paystack/webhook", async (req, res) => {
 
     const amount = Number(data.amount || 0) / 100;
     if (!amount) return res.sendStatus(200);
+
+    // The membership fee has its own record and must never reach savings.
+    if (data.metadata?.type === MEMBERSHIP_FEE_TYPE) {
+      await creditMembershipFee({ userId, amount, reference: data.reference });
+      return res.sendStatus(200);
+    }
 
     // Loan repayments go to the loan, not to savings.
     if (data.metadata?.type === "loan_repayment") {

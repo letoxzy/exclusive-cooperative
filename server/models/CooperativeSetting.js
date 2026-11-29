@@ -7,6 +7,12 @@ const cooperativeSettingSchema = new mongoose.Schema(
     phone: { type: String, default: "", trim: true },
     address: { type: String, default: "", trim: true },
     loanMultiplier: { type: Number, default: 2, min: 0, max: 2 },
+    // Membership fee, paid online before an application can be submitted.
+    // The office switches it on once the free intake is full.
+    membershipFeeEnabled: { type: Boolean, default: false },
+    membershipFeeAmount: { type: Number, default: 0, min: 0 },
+    membershipFeeUpdatedAt: { type: Date, default: null },
+    membershipFeeUpdatedByName: { type: String, default: "", trim: true },
     repaymentAccountName: {
       type: String,
       default: "Exclusive Cooperative Multipurpose Society Limited",

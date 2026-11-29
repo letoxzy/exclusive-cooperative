@@ -27,6 +27,7 @@ const Settings = lazy(() => import("./pages/Settings"));
 const ChangePassword = lazy(() => import("./pages/ChangePassword"));
 const Withdrawals = lazy(() => import("./pages/Withdrawals"));
 const PaymentCallback = lazy(() => import("./pages/PaymentCallback"));
+const MembershipPaymentCallback = lazy(() => import("./pages/MembershipPaymentCallback"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const LoanApplication = lazy(() => import("./pages/LoanApplication"));
 const FullLoanApplication = lazy(() => import("./pages/FullLoanApplication"));
@@ -67,6 +68,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Membership />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/membership/payment-callback"
+              element={
+                <ProtectedRoute>
+                  <MembershipPaymentCallback />
                 </ProtectedRoute>
               }
             />

@@ -58,6 +58,7 @@ export const ADMIN_ROLES = {
       "members.ussd",
       "members.add",
       "membership.review",
+      "membership.fee",
       "gallery.manage",
     ],
     sections: ["membership", "members", "gallery", "settings"],
@@ -153,6 +154,7 @@ export const ADMIN_ROLES = {
       "withdrawals.sync",
       // Read access that the Overview and Reports figures need:
       "membership.view",
+      "membership.fee",
       "savings.view",
       "repayments.view",
       "loans.view",

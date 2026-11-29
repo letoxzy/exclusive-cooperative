@@ -5,6 +5,13 @@ import multer from "multer";
 
 import User from "../models/User.js";
 import Membership from "../models/Membership.js";
+import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import {
+  MAX_MEMBERSHIP_FEE,
+  MEMBERSHIP_FEE_TARGET,
+  MIN_MEMBERSHIP_FEE,
+  getMembershipFeeSettings,
+} from "../utils/membershipFee.js";
 import SavingsTransaction from "../models/SavingsTransaction.js";
 import Loan from "../models/Loan.js";
 import LoanRepayment from "../models/LoanRepayment.js";
@@ -174,6 +181,106 @@ router.put("/cooperative-settings", requirePermission("settings.manage"), async 
     res.status(500).json({
       message: "Failed to save cooperative settings.",
     });
+  }
+});
+
+/*
+  ============================
+  MEMBERSHIP FEE SWITCH
+  ============================
+*/
+
+async function membershipFeeOverview() {
+  const [settings, approvedMembers, applications, totals, refunds] = await Promise.all([
+    getMembershipFeeSettings(),
+    User.countDocuments({ role: { $ne: "admin" }, isApprovedMember: true }),
+    Membership.countDocuments(),
+    MembershipFeePayment.aggregate([
+      { $match: { status: "paid", needsRefund: false } },
+      { $group: { _id: null, count: { $sum: 1 }, total: { $sum: "$amountPaid" } } },
+    ]),
+    MembershipFeePayment.find({ needsRefund: true })
+      .populate("user", "fullName email")
+      .select("reference amountPaid note paidAt user")
+      .sort("-paidAt")
+      .limit(100)
+      .lean(),
+  ]);
+
+  return {
+    ...settings,
+    target: MEMBERSHIP_FEE_TARGET,
+    minAmount: MIN_MEMBERSHIP_FEE,
+    approvedMembers,
+    applications,
+    collectedCount: totals[0]?.count || 0,
+    collectedTotal: totals[0]?.total || 0,
+    refunds,
+  };
+}
+
+// GET /api/admin/membership-fee
+router.get(
+  "/membership-fee",
+  requirePermission("membership.fee", "membership.view", "membership.review"),
+  async (req, res) => {
+    try {
+      res.json(await membershipFeeOverview());
+    } catch (err) {
+      console.error("Load membership fee error:", err);
+      res.status(500).json({ message: "Failed to load the membership fee settings." });
+    }
+  }
+);
+
+// PATCH /api/admin/membership-fee   { enabled?: boolean, amount?: number }
+router.patch("/membership-fee", requirePermission("membership.fee"), async (req, res) => {
+  try {
+    const before = await getMembershipFeeSettings();
+    const { enabled, amount } = req.body || {};
+
+    if (enabled !== undefined && typeof enabled !== "boolean") {
+      return res.status(400).json({ message: "enabled must be true or false." });
+    }
+    if (enabled === undefined && amount === undefined) {
+      return res.status(400).json({ message: "Nothing to update." });
+    }
+
+    const nextEnabled = enabled === undefined ? before.enabled : enabled;
+    const nextAmount =
+      amount === undefined ? before.amount : Math.round(Number(amount) * 100) / 100;
+
+    if (
+      (amount !== undefined || nextEnabled) &&
+      !(nextAmount >= MIN_MEMBERSHIP_FEE && nextAmount <= MAX_MEMBERSHIP_FEE)
+    ) {
+      return res.status(400).json({
+        message: `Enter a membership fee between ₦${MIN_MEMBERSHIP_FEE.toLocaleString()} and ₦${MAX_MEMBERSHIP_FEE.toLocaleString()}.`,
+      });
+    }
+
+    await getCooperativeSettings(); // make sure the settings document exists
+    await CooperativeSetting.findOneAndUpdate(
+      {},
+      {
+        $set: {
+          membershipFeeEnabled: nextEnabled,
+          membershipFeeAmount: nextAmount,
+          membershipFeeUpdatedAt: new Date(),
+          membershipFeeUpdatedByName: String(req.user.fullName || req.user.email || "").trim(),
+        },
+      }
+    );
+
+    await audit(req, "membershipFee.update", "CooperativeSetting", "membership-fee", {
+      from: { enabled: before.enabled, amount: before.amount },
+      to: { enabled: nextEnabled, amount: nextAmount },
+    });
+
+    res.json(await membershipFeeOverview());
+  } catch (err) {
+    console.error("Update membership fee error:", err);
+    res.status(500).json({ message: "Failed to update the membership fee." });
   }
 });
 

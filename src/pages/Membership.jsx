@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import "../styles/membership.css";
-import { useFlash } from "../context/ToastContext.jsx";
+import { useFlash, useToast } from "../context/ToastContext.jsx";
+import useMembershipDraft from "../hooks/useMembershipDraft";
 
 const NIGERIAN_STATES = [
   "Abia",
@@ -146,6 +147,31 @@ const STEP_REQUIREMENTS = {
 };
 
 const MIN_MONTHLY_AMOUNT = 10000;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const DATE_FIELDS = ["dob", "startDate", "declarationDate"];
+
+/** The saved draft values that belong in this form. */
+function fieldsFromDraft(data = {}) {
+  const values = {};
+  Object.keys(initialState).forEach((key) => {
+    if (key === "passportPhoto" || key === "signature" || data[key] === undefined) return;
+    // A date typed in another format would be invisible in a date box.
+    if (DATE_FIELDS.includes(key) && !/^\d{4}-\d{2}-\d{2}$/.test(data[key])) {
+      values[key] = "";
+      return;
+    }
+    values[key] = data[key];
+  });
+  return values;
+}
+
+const formatSavedAt = (value) =>
+  new Date(value).toLocaleString("en-NG", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 const isEmpty = (value) =>
   value === null ||
@@ -199,7 +225,14 @@ function Membership() {
   useFlash(error, "error");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [existingApp, setExistingApp] = useState(null);
+
+  // Membership fee: null until the server has told us.
+  const [fee, setFee] = useState(null);
+  const [paying, setPaying] = useState(false);
+  const toast = useToast();
 
   // One step at a time.
   const [step, setStep] = useState(1);
@@ -220,27 +253,150 @@ function Membership() {
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
+  const draft = useMembershipDraft({
+    token: user?.token,
+    form,
+    step,
+    maxStep,
+    onAlreadySubmitted: () => setLoadAttempt((n) => n + 1),
+  });
+  const { hydrate, touch } = draft;
+
+  // Load once per account: an application already sent, or the saved draft.
+  // (Keyed on the id so a refreshed user object never overwrites typing.)
+  const userId = user?._id;
+  const token = user?.token;
   useEffect(() => {
-    if (!user) return;
-    request("/membership/me", { token: user.token })
-      .then((data) => setExistingApp(data))
-      .catch(() => setExistingApp(null))
-      .finally(() => setChecking(false));
-  }, [user]);
+    if (!userId) return undefined;
+    let cancelled = false;
+    setChecking(true);
+    setLoadFailed(false);
+
+    (async () => {
+      try {
+        const application = await request("/membership/me", { token });
+        if (cancelled) return;
+        if (application) {
+          setExistingApp(application);
+          return;
+        }
+
+        const { draft: saved } = await request("/membership/draft", { token });
+        if (cancelled) return;
+        if (saved) {
+          setForm((prev) => ({ ...prev, ...fieldsFromDraft(saved.data) }));
+          setStep(saved.step);
+          setMaxStep(Math.max(saved.maxStep, saved.step));
+        }
+        hydrate(saved);
+      } catch {
+        // Never show a blank form when the draft could not be read: typing in
+        // it could replace what was saved earlier.
+        if (!cancelled) setLoadFailed(true);
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, token, loadAttempt, hydrate]);
+
+  const loadFee = useCallback(async () => {
+    if (!userId) return null;
+    try {
+      const data = await request("/membership/fee", { token });
+      setFee(data);
+      return data;
+    } catch {
+      // Unknown: the server still refuses to accept an unpaid application.
+      return null;
+    }
+  }, [userId, token]);
+
+  // Check on arrival, on reaching the last step, and when the applicant comes
+  // back to this page (for example with the browser's Back button).
+  useEffect(() => {
+    loadFee();
+  }, [loadFee, step === totalSteps]);
+
+  useEffect(() => {
+    const onReturn = () => {
+      setPaying(false);
+      loadFee();
+    };
+    window.addEventListener("pageshow", onReturn);
+    window.addEventListener("focus", onReturn);
+    return () => {
+      window.removeEventListener("pageshow", onReturn);
+      window.removeEventListener("focus", onReturn);
+    };
+  }, [loadFee]);
+
+  const feeRequired = Boolean(fee?.required);
+  const feeText = `₦${Number(fee?.amount || 0).toLocaleString("en-NG")}`;
+
+  // A photo already saved in the draft counts the same as one just picked.
+  const withSavedImages = (values) => ({
+    ...values,
+    passportPhoto: values.passportPhoto || draft.images.passportPhotoUrl || null,
+    signature: values.signature || draft.images.signatureUrl || null,
+  });
+  const check = (stepId) => validateStep(stepId, withSavedImages(form));
 
   const update = (field) => (e) => {
     const { type, value, checked, files } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [field]:
-        type === "checkbox" ? checked : type === "file" ? files[0] : value,
-    }));
+    let nextValue =
+      type === "checkbox" ? checked : type === "file" ? files[0] || null : value;
+
+    if (type === "file" && nextValue && nextValue.size > MAX_IMAGE_BYTES) {
+      e.target.value = "";
+      setProblems((prev) => ({ ...prev, [field]: "Each image must be 10MB or smaller" }));
+      return;
+    }
+
+    touch(field);
+    setForm((prev) => ({ ...prev, [field]: nextValue }));
     setProblems((prev) => {
       if (!(field in prev)) return prev;
       const next = { ...prev };
       delete next[field];
       return next;
     });
+  };
+
+  const saveAndExit = async () => {
+    if (await draft.saveNow()) {
+      toast.success("Draft saved. Log in any time to continue where you stopped.");
+    } else {
+      toast.error("Your draft could not be saved. Check your connection and try again.");
+    }
+  };
+
+  const payFee = async () => {
+    setError("");
+    setPaying(true);
+    try {
+      // The browser leaves this page to pay, so everything must be saved first.
+      if (!(await draft.saveNow())) {
+        throw new Error(
+          "We could not save your form, so payment was not started. Check your connection and try again.",
+        );
+      }
+      const data = await request("/payments/paystack/membership-fee/initialize", {
+        method: "POST",
+        token: user.token,
+        body: {},
+      });
+      window.location.href = data.authorizationUrl;
+    } catch (err) {
+      setPaying(false);
+      setError(err.message || "Could not start payment. Please try again.");
+      if (err.code === "FEE_ALREADY_PAID" || err.code === "FEE_NOT_REQUIRED") {
+        loadFee();
+      }
+    }
   };
 
   // Shows what is missing and takes the applicant to the first problem.
@@ -255,16 +411,18 @@ function Membership() {
   };
 
   const goBack = () => {
+    touch();
     setProblems({});
     setStep((current) => Math.max(1, current - 1));
   };
 
   const goNext = () => {
-    const found = validateStep(step, form);
+    const found = check(step);
     if (Object.keys(found).length > 0) {
       showProblems(found);
       return;
     }
+    touch();
     setProblems({});
     const next = Math.min(totalSteps, step + 1);
     setMaxStep((current) => Math.max(current, next));
@@ -276,15 +434,17 @@ function Membership() {
   const goToStep = (target) => {
     if (target === step || target > maxStep) return;
     if (target < step) {
+      touch();
       setProblems({});
       setStep(target);
       return;
     }
-    const found = validateStep(step, form);
+    const found = check(step);
     if (Object.keys(found).length > 0) {
       showProblems(found);
       return;
     }
+    touch();
     setProblems({});
     setStep(target);
   };
@@ -298,9 +458,11 @@ function Membership() {
       return;
     }
 
+    if (loading || paying) return;
+
     // Final check of every step, in case something was changed after it was completed.
     for (const sectionInfo of sections) {
-      const found = validateStep(sectionInfo.id, form);
+      const found = check(sectionInfo.id);
       if (Object.keys(found).length > 0) {
         setStep(sectionInfo.id);
         showProblems(found);
@@ -309,8 +471,16 @@ function Membership() {
     }
 
     setProblems({});
+
+    if (feeRequired) {
+      await payFee();
+      return;
+    }
+
     setError("");
     setLoading(true);
+    // Let any save in progress finish, then stop saving while we submit.
+    await draft.pause();
 
     const payload = new FormData();
     Object.entries(form).forEach(([key, val]) => {
@@ -324,8 +494,11 @@ function Membership() {
         body: payload,
         isFormData: true,
       });
+      draft.finish();
       setSubmitted(true);
     } catch (err) {
+      draft.resume();
+      if (err.code === "MEMBERSHIP_FEE_REQUIRED") loadFee();
       setError(
         err.message || "Something went wrong submitting your application.",
       );
@@ -336,6 +509,27 @@ function Membership() {
 
   if (checking) {
     return <div className="membership-page" />;
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="membership-page">
+        <div className="membership-success">
+          <h2>We could not load your application</h2>
+          <p>
+            Anything you saved earlier is still there. Check your connection and
+            try again.
+          </p>
+          <button
+            type="button"
+            className="submit-btn"
+            onClick={() => setLoadAttempt((n) => n + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (existingApp) {
@@ -411,8 +605,10 @@ function Membership() {
           <p className="hero-eyebrow">Exclusive (Oshodi/Isolo) Cooperative</p>
           <h1>Membership Application</h1>
           <p className="hero-sub">
-            Complete all sections accurately. Applicants within the first 200
-            intake are exempt from the application fee.
+            Complete all sections accurately.{" "}
+            {fee?.enabled
+              ? `A membership fee of ${feeText} applies to new applications.`
+              : "Applicants within the first 200 intake are exempt from the application fee."}
           </p>
         </header>
 
@@ -460,6 +656,26 @@ function Membership() {
           <div className="wizard-bar" aria-hidden="true">
             <span style={{ width: `${percent}%` }} />
           </div>
+        </div>
+
+        <div className="draft-bar">
+          <span role="status">
+            {draft.status === "saving"
+              ? "Saving your draft..."
+              : draft.status === "error"
+                ? "Not saved yet. Check your connection."
+                : draft.savedAt
+                  ? `Draft saved ${formatSavedAt(draft.savedAt)}. You can continue any time.`
+                  : "Your progress is saved as you go."}
+          </span>
+          <button
+            type="button"
+            className="draft-save-btn"
+            onClick={saveAndExit}
+            disabled={draft.status === "saving" || loading || paying}
+          >
+            Save draft
+          </button>
         </div>
 
         {/* Highlights the fields that still need attention on this step. */}
@@ -677,9 +893,15 @@ function Membership() {
                   id="passportPhoto"
                   type="file"
                   accept="image/*"
-                  required={!form.passportPhoto}
+                  required={!form.passportPhoto && !draft.images.passportPhotoUrl}
                   onChange={update("passportPhoto")}
                 />
+                {!form.passportPhoto && draft.images.passportPhotoUrl && (
+                  <span className="saved-image">
+                    <img src={draft.images.passportPhotoUrl} alt="Saved photo" />
+                    Saved with your draft. Choose a file only to replace it.
+                  </span>
+                )}
                 {form.passportPhoto && (
                   <span className="file-name">
                     Selected: {form.passportPhoto.name}
@@ -1067,9 +1289,15 @@ function Membership() {
                   id="signature"
                   type="file"
                   accept="image/*"
-                  required={!form.signature}
+                  required={!form.signature && !draft.images.signatureUrl}
                   onChange={update("signature")}
                 />
+                {!form.signature && draft.images.signatureUrl && (
+                  <span className="saved-image">
+                    <img src={draft.images.signatureUrl} alt="Saved signature" />
+                    Saved with your draft. Choose a file only to replace it.
+                  </span>
+                )}
                 {form.signature && (
                   <span className="file-name">
                     Selected: {form.signature.name}
@@ -1116,14 +1344,24 @@ function Membership() {
                 Next →
               </button>
             ) : (
-              <button type="submit" className="submit-btn" disabled={loading}>
-                {loading ? "Submitting..." : "Submit Application"}
+              <button type="submit" className="submit-btn" disabled={loading || paying}>
+                {feeRequired
+                  ? paying
+                    ? "Opening Paystack..."
+                    : `Pay ${feeText} with Paystack`
+                  : loading
+                    ? "Submitting..."
+                    : "Submit Application"}
               </button>
             )}
           </div>
 
           <p className="fee-note wizard-fee">
-            First 200 members are exempt from the application form fee.
+            {fee?.paid
+              ? "✓ Membership fee paid. Submit your application to complete it."
+              : feeRequired
+                ? `Membership fee: ${feeText}. Pay on the last step, then submit your application.`
+                : "First 200 members are exempt from the application form fee."}
           </p>
         </form>
       </div>

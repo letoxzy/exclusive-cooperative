@@ -3,6 +3,7 @@ import Loan from "../models/Loan.js";
 import SavingsTransaction from "../models/SavingsTransaction.js";
 import LoanRepayment from "../models/LoanRepayment.js";
 import Membership from "../models/Membership.js";
+import MembershipDraft from "../models/MembershipDraft.js";
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 import { DividendEntry } from "../models/Dividend.js";
@@ -68,6 +69,7 @@ export async function memberDeletionBlockers(member, { self = false } = {}) {
  */
 export async function deleteMemberAccount(memberId) {
   await Membership.deleteMany({ user: memberId });
+  await MembershipDraft.deleteMany({ user: memberId });
   await Notification.deleteMany({ user: memberId });
   await User.findByIdAndDelete(memberId);
 }

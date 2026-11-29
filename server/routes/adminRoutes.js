@@ -6,11 +6,16 @@ import multer from "multer";
 import User from "../models/User.js";
 import Membership from "../models/Membership.js";
 import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import MembershipDraft from "../models/MembershipDraft.js";
+import { buildMembershipRejection, rejectionMessage } from "../utils/membershipReview.js";
 import {
   MAX_MEMBERSHIP_FEE,
   MEMBERSHIP_FEE_TARGET,
   MIN_MEMBERSHIP_FEE,
   getMembershipFeeSettings,
+  findPaidMembershipFee,
+  listFeeForRefund,
+  restoreFeeAfterUnlock,
 } from "../utils/membershipFee.js";
 import SavingsTransaction from "../models/SavingsTransaction.js";
 import Loan from "../models/Loan.js";
@@ -199,7 +204,7 @@ async function membershipFeeOverview() {
       { $match: { status: "paid", needsRefund: false } },
       { $group: { _id: null, count: { $sum: 1 }, total: { $sum: "$amountPaid" } } },
     ]),
-    MembershipFeePayment.find({ needsRefund: true })
+    MembershipFeePayment.find({ needsRefund: true, refundedAt: null })
       .populate("user", "fullName email")
       .select("reference amountPaid note paidAt user")
       .sort("-paidAt")
@@ -283,6 +288,39 @@ router.patch("/membership-fee", requirePermission("membership.fee"), async (req,
     res.status(500).json({ message: "Failed to update the membership fee." });
   }
 });
+
+// POST /api/admin/membership-fee/refunds/:reference/done
+// Records that the office has refunded a listed payment (for example from the
+// Paystack dashboard). No money is moved by this call.
+router.post(
+  "/membership-fee/refunds/:reference/done",
+  requirePermission("membership.fee"),
+  async (req, res) => {
+    try {
+      const done = await MembershipFeePayment.findOneAndUpdate(
+        { reference: req.params.reference, needsRefund: true, refundedAt: null },
+        {
+          $set: {
+            refundedAt: new Date(),
+            refundedByName: String(req.user.fullName || req.user.email || "").trim(),
+          },
+        },
+        { new: true }
+      );
+      if (!done) {
+        return res.status(409).json({ message: "This payment is no longer waiting for a refund." });
+      }
+      await audit(req, "membershipFee.refunded", "MembershipFeePayment", done.reference, {
+        member: String(done.user),
+        amount: done.amountPaid,
+      });
+      res.json(await membershipFeeOverview());
+    } catch (err) {
+      console.error("Mark fee refunded error:", err);
+      res.status(500).json({ message: "Failed to record the refund." });
+    }
+  }
+);
 
 // GET /api/admin/services
 // Every switchable service and whether it is on or off right now.
@@ -1456,22 +1494,39 @@ router.patch(
   "/membership/:id", requirePermission("membership.review"),
   async (req, res) => {
     try {
-      const updates = {};
+      const current = await Membership.findById(req.params.id);
+      if (!current) {
+        return res.status(404).json({
+          message: "Application not found",
+        });
+      }
 
-      if (req.body.status !== undefined) {
-        if (
-          ![
-            "approved",
-            "rejected",
-            "pending",
-          ].includes(req.body.status)
-        ) {
+      const updates = {};
+      let rejection = null;
+
+      // The edit form sends the whole application back. A status it already
+      // has is not a new decision: no second message to the applicant.
+      if (req.body.status !== undefined && req.body.status !== current.status) {
+        if (!["approved", "rejected"].includes(req.body.status)) {
           return res.status(400).json({
             message: "Invalid status",
           });
         }
+        if (current.status !== "pending") {
+          return res.status(409).json({
+            message: `Only a pending application can be decided. This one is ${current.status}. Refresh the page.`,
+          });
+        }
 
-        updates.status = req.body.status;
+        if (req.body.status === "rejected") {
+          rejection = buildMembershipRejection(req.body);
+          if (rejection.error) {
+            return res.status(400).json({ message: rejection.error });
+          }
+          Object.assign(updates, rejection.fields, { rejectedBy: req.user._id });
+        } else {
+          updates.status = "approved";
+        }
       }
 
       for (const field of EDITABLE_MEMBERSHIP_FIELDS) {
@@ -1480,16 +1535,31 @@ router.patch(
         }
       }
 
-      const app =
-        await Membership.findByIdAndUpdate(
-          req.params.id,
-          updates,
-          { new: true }
-        );
+      const change = { $set: updates };
+      if (rejection) {
+        change.$push = {
+          rejectionHistory: {
+            reason: updates.rejectionReason,
+            reapplyAllowed: updates.reapplyAllowed,
+            rejectedAt: updates.rejectedAt,
+            rejectedByName: String(req.user.fullName || req.user.email || "").trim(),
+          },
+        };
+      }
+
+      // A decision only applies while the application is still pending, so two
+      // admins cannot approve and reject it at the same moment.
+      const app = await Membership.findOneAndUpdate(
+        updates.status !== undefined
+          ? { _id: req.params.id, status: "pending" }
+          : { _id: req.params.id },
+        change,
+        { new: true }
+      );
 
       if (!app) {
-        return res.status(404).json({
-          message: "Application not found",
+        return res.status(409).json({
+          message: "Someone else has just changed this application. Refresh the page.",
         });
       }
 
@@ -1527,14 +1597,35 @@ router.patch(
         }
 
         if (updates.status === "rejected") {
-          await createNotificationAndPush({
-            user: app.user,
-            type: "membership",
-            title:
-              "Membership Application Update",
-            message:
-              "Your membership application was not approved.",
+          // An old half-filled copy must not replace what was just reviewed.
+          await MembershipDraft.deleteOne({ user: app.user });
+
+          let refundListed = false;
+          let feeKept = false;
+          if (!app.reapplyAllowed) {
+            refundListed = await listFeeForRefund(app.user);
+          } else {
+            feeKept = Boolean(await findPaidMembershipFee(app.user));
+          }
+
+          await audit(req, "membership.reject", "Membership", app._id, {
+            member: String(app.user),
+            reason: app.rejectionReason,
+            reapplyAllowed: app.reapplyAllowed,
+            reapplyAfter: app.reapplyAfter,
+            refundListed,
           });
+
+          try {
+            await createNotificationAndPush({
+              user: app.user,
+              type: "membership",
+              title: "Membership Application Update",
+              message: rejectionMessage(app, { refundListed, feeKept }),
+            });
+          } catch (notificationError) {
+            console.error("Membership rejected but notification failed:", notificationError.message);
+          }
         }
       } else if (
         app.user &&
@@ -1556,6 +1647,68 @@ router.patch(
       res.status(500).json({
         message: "Could not process this membership application.",
       });
+    }
+  }
+);
+
+// POST /api/admin/membership/:id/allow-reapply   { reason }
+// Opens a rejected application (final, still waiting, or rejected before
+// reasons existed) so the applicant can correct and resubmit it now.
+router.post(
+  "/membership/:id/allow-reapply", requirePermission("membership.review"),
+  async (req, res) => {
+    try {
+      const reason = String(req.body.reason || "").trim();
+      if (reason.length < 3 || reason.length > 500) {
+        return res.status(400).json({
+          message: "Please enter why you are allowing this applicant to apply again (3 to 500 characters).",
+        });
+      }
+
+      const app = await Membership.findOneAndUpdate(
+        { _id: req.params.id, status: "rejected" },
+        {
+          $set: {
+            reapplyAllowed: true,
+            reapplyAfter: null,
+            reapplyUnlockedBy: req.user._id,
+            reapplyUnlockedAt: new Date(),
+            reapplyUnlockReason: reason,
+          },
+        },
+        { new: true }
+      );
+      if (!app) {
+        return res.status(409).json({
+          message: "Only a rejected application can be opened for reapplying.",
+        });
+      }
+
+      const feeRestored = app.user ? await restoreFeeAfterUnlock(app.user) : false;
+      await audit(req, "membership.allow-reapply", "Membership", app._id, {
+        member: String(app.user),
+        reason,
+        feeRestored,
+      });
+
+      try {
+        if (app.user) {
+          await createNotificationAndPush({
+            user: app.user,
+            type: "membership",
+            title: "Membership Application Update",
+            message:
+              "You can now correct your membership application and resubmit it. Open the membership form.",
+          });
+        }
+      } catch (notificationError) {
+        console.error("Reapply allowed but notification failed:", notificationError.message);
+      }
+
+      res.json(app);
+    } catch (err) {
+      console.error("Allow membership reapply error:", err);
+      res.status(500).json({ message: "Could not open this application again." });
     }
   }
 );

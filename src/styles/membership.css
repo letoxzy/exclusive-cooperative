@@ -517,3 +517,20 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+
+/* Rejected application: reason and correction note */
+.rejection-reason,
+.correction-note {
+  overflow-wrap: anywhere;
+}
+
+.correction-note {
+  max-width: 760px;
+  margin: 16px auto;
+  padding: 13px 16px;
+  border: 1px solid #f2c9c4;
+  border-radius: 10px;
+  background: #fff7f6;
+  color: #172033;
+  line-height: 1.55;
+}

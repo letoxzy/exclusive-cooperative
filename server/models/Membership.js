@@ -59,6 +59,20 @@ const membershipSchema = new mongoose.Schema(
     feeAmount: Number,
     feeReference: String,
 
+    // Rejection. reapplyAllowed has no default on purpose (see utils/membershipReview.js).
+    rejectionReason: String,
+    reapplyAllowed: Boolean,
+    reapplyAfter: Date,
+    rejectedAt: Date,
+    rejectedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    rejectionHistory: [
+      { _id: false, reason: String, reapplyAllowed: Boolean, rejectedAt: Date, rejectedByName: String },
+    ],
+    reapplyUnlockedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    reapplyUnlockedAt: Date,
+    reapplyUnlockReason: String,
+    resubmittedAt: Date,
+
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   },
   { timestamps: true }

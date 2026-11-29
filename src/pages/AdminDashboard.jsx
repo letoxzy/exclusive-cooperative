@@ -16,6 +16,8 @@ import {
 
 import AdminSidebar from "../components/admin/AdminSidebar";
 import MembershipModal from "../components/admin/MembershipModal";
+import RejectApplicationModal from "../components/admin/RejectApplicationModal";
+import { reapplyState } from "../utils/membershipStatus";
 import { canOpenSection, hasPermission, landingSection } from "../utils/adminAccess";
 import AddExistingMemberModal from "../components/admin/AddExistingMemberModal";
 import AdminNotifications from "../components/admin/AdminNotifications";
@@ -98,6 +100,7 @@ function AdminDashboard() {
   });
 
   const [viewingApplication, setViewingApplication] = useState(null);
+  const [rejectingApplication, setRejectingApplication] = useState(null);
   const [openInEditMode, setOpenInEditMode] = useState(false);
   const [reviewEligibilityId, setReviewEligibilityId] = useState(null);
   const [eligibilityFilter, setEligibilityFilter] = useState("review");
@@ -584,6 +587,13 @@ function AdminDashboard() {
   ================================= */
 
   const handleApplicationStatus = async (id, status) => {
+    // A rejection needs a reason and a reapply choice first.
+    if (status === "rejected") {
+      const target = applications.find((item) => item._id === id);
+      if (target) setRejectingApplication(target);
+      return;
+    }
+
     try {
       setError("");
 
@@ -600,14 +610,47 @@ function AdminDashboard() {
       );
     } catch (err) {
       setError(err.message);
+      // For example, another admin decided it first: show where it stands.
+      loadApplications();
     }
   };
 
-  const handleApplicationSave = async (id, updatedFields) => {
+  const handleRejectApplication = async (body) => {
+    const id = rejectingApplication._id;
     const updated = await request(`/admin/membership/${id}`, {
       method: "PATCH",
       token: user.token,
-      body: updatedFields,
+      body,
+    });
+
+    setRejectingApplication(null);
+    setViewingApplication((prev) =>
+      prev && prev._id === id ? updated : prev,
+    );
+    await loadApplications();
+  };
+
+  const handleAllowReapply = (application) => {
+    setActionModal({
+      type: "reapply-membership",
+      title: "Allow To Apply Again",
+      description: `${application.fullName || "This applicant"} will be able to correct and resubmit the application now.`,
+      id: application._id,
+      value: "",
+      label: "Why are you allowing this? (recorded in the audit log)",
+      placeholder: "For example: new documents seen at the office",
+      inputType: "textarea",
+      confirmText: "Allow To Reapply",
+    });
+  };
+
+  const handleApplicationSave = async (id, updatedFields) => {
+    // Editing details never changes the decision. Approve and Reject do that.
+    const { status, ...details } = updatedFields;
+    const updated = await request(`/admin/membership/${id}`, {
+      method: "PATCH",
+      token: user.token,
+      body: details,
     });
 
     await loadApplications();
@@ -788,6 +831,27 @@ function AdminDashboard() {
         });
 
         await loadLoans();
+      }
+
+      if (actionModal.type === "reapply-membership") {
+        if (String(value || "").trim().length < 3) {
+          setError("Please enter why you are allowing this applicant to apply again.");
+          return;
+        }
+
+        const updated = await request(
+          `/admin/membership/${actionModal.id}/allow-reapply`,
+          {
+            method: "POST",
+            token: user.token,
+            body: { reason: String(value).trim() },
+          },
+        );
+
+        setViewingApplication((prev) =>
+          prev && prev._id === updated._id ? updated : prev,
+        );
+        await loadApplications();
       }
 
       setActionModal(null);
@@ -2585,6 +2649,27 @@ function AdminDashboard() {
                         <span className={`status-badge ${a.status}`}>
                           {a.status}
                         </span>
+                        {a.status === "pending" && a.resubmittedAt && (
+                          <>
+                            <br />
+                            <span className="muted">Resubmitted</span>
+                          </>
+                        )}
+                        {a.status === "rejected" && (
+                          <>
+                            <br />
+                            <span className="muted">
+                              {
+                                {
+                                  open: "Can resubmit",
+                                  waiting: "Waiting period",
+                                  final: "Final",
+                                  closed: "Closed",
+                                }[reapplyState(a)]
+                              }
+                            </span>
+                          </>
+                        )}
                         {a.feeStatus === "paid" && (
                           <>
                             <br />
@@ -2637,6 +2722,17 @@ function AdminDashboard() {
                             </button>
                           </>
                         )}
+
+                        {a.status === "rejected" &&
+                          reapplyState(a) !== "open" &&
+                          can("membership.review") && (
+                            <button
+                              className="update-btn"
+                              onClick={() => handleAllowReapply(a)}
+                            >
+                              Allow reapply
+                            </button>
+                          )}
                       </td>
                     </tr>
                   ))}
@@ -3832,6 +3928,20 @@ function AdminDashboard() {
           onClose={() => setViewingApplication(null)}
           onSave={handleApplicationSave}
           onStatusChange={handleApplicationStatus}
+          onAllowReapply={handleAllowReapply}
+          canReview={can("membership.review")}
+        />
+      )}
+
+      {rejectingApplication && (
+        <RejectApplicationModal
+          key={rejectingApplication._id}
+          application={rejectingApplication}
+          onClose={() => {
+            setRejectingApplication(null);
+            loadApplications();
+          }}
+          onReject={handleRejectApplication}
         />
       )}
     </div>

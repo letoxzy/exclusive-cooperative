@@ -5,6 +5,7 @@ import request from "../utils/api";
 import "../styles/membership.css";
 import { useFlash, useToast } from "../context/ToastContext.jsx";
 import useMembershipDraft from "../hooks/useMembershipDraft";
+import { nextStepText, reapplyState } from "../utils/membershipStatus";
 
 const NIGERIAN_STATES = [
   "Abia",
@@ -228,6 +229,9 @@ function Membership() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [existingApp, setExistingApp] = useState(null);
+  // The rejected application being corrected, while the form is open for it.
+  const [correcting, setCorrecting] = useState(null);
+  const [opening, setOpening] = useState(false);
 
   // Membership fee: null until the server has told us.
   const [fee, setFee] = useState(null);
@@ -277,6 +281,7 @@ function Membership() {
         const application = await request("/membership/me", { token });
         if (cancelled) return;
         if (application) {
+          setCorrecting(null);
           setExistingApp(application);
           return;
         }
@@ -302,6 +307,32 @@ function Membership() {
       cancelled = true;
     };
   }, [userId, token, loadAttempt, hydrate]);
+
+  // Opens the form again, filled in with what was sent (or with the
+  // corrections saved so far).
+  const startCorrection = async () => {
+    setOpening(true);
+    setError("");
+    try {
+      const { draft: saved } = await request("/membership/draft", { token });
+      if (!saved) {
+        // No longer open for resubmitting: show where it stands now.
+        setLoadAttempt((n) => n + 1);
+        return;
+      }
+      setForm((prev) => ({ ...prev, ...fieldsFromDraft(saved.data) }));
+      setStep(saved.step);
+      setMaxStep(Math.max(saved.maxStep, saved.step));
+      hydrate(saved);
+      await loadFee();
+      setCorrecting(existingApp);
+      setExistingApp(null);
+    } catch (err) {
+      setError(err.message || "Could not open your application. Please try again.");
+    } finally {
+      setOpening(false);
+    }
+  };
 
   const loadFee = useCallback(async () => {
     if (!userId) return null;
@@ -550,13 +581,32 @@ function Membership() {
                 ? "Application not approved"
                 : "Application under review"}
           </h2>
-          <p>
-            {existingApp.status === "approved"
-              ? "Welcome to the cooperative! Head to your dashboard to start saving."
-              : existingApp.status === "rejected"
-                ? "Your application wasn't approved this time. Contact the cooperative for details."
+          {existingApp.status === "rejected" ? (
+            <>
+              {existingApp.rejectionReason && (
+                <p className="rejection-reason">
+                  <strong>Reason:</strong> {existingApp.rejectionReason}
+                </p>
+              )}
+              <p>{nextStepText(existingApp)}</p>
+              {reapplyState(existingApp) === "open" && (
+                <button
+                  type="button"
+                  className="submit-btn"
+                  onClick={startCorrection}
+                  disabled={opening}
+                >
+                  {opening ? "Opening..." : "Correct and resubmit"}
+                </button>
+              )}
+            </>
+          ) : (
+            <p>
+              {existingApp.status === "approved"
+                ? "Welcome to the cooperative! Head to your dashboard to start saving."
                 : "Your membership application has already been submitted and is pending admin review. No need to submit again."}
-          </p>
+            </p>
+          )}
         </div>
       </div>
     );
@@ -606,11 +656,22 @@ function Membership() {
           <h1>Membership Application</h1>
           <p className="hero-sub">
             Complete all sections accurately.{" "}
-            {fee?.enabled
-              ? `A membership fee of ${feeText} applies to new applications.`
-              : "Applicants within the first 200 intake are exempt from the application fee."}
+            {correcting
+              ? ""
+              : fee?.enabled
+                ? `A membership fee of ${feeText} applies to new applications.`
+                : "Applicants within the first 200 intake are exempt from the application fee."}
           </p>
         </header>
+
+        {correcting && (
+          <div className="correction-note" role="status">
+            <strong>Correcting your application.</strong>{" "}
+            {correcting.rejectionReason
+              ? `It was not approved because: ${correcting.rejectionReason}`
+              : "The office has opened it for you to resubmit."}
+          </div>
+        )}
 
         <div className="wizard-progress" ref={topRef}>
           <div className="wizard-meta">
@@ -1361,7 +1422,9 @@ function Membership() {
               ? "✓ Membership fee paid. Submit your application to complete it."
               : feeRequired
                 ? `Membership fee: ${feeText}. Pay on the last step, then submit your application.`
-                : "First 200 members are exempt from the application form fee."}
+                : correcting
+                  ? "No fee is due to resubmit your application."
+                  : "First 200 members are exempt from the application form fee."}
           </p>
         </form>
       </div>

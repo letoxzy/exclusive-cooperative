@@ -1,5 +1,6 @@
 import CooperativeSetting from "../models/CooperativeSetting.js";
 import MembershipFeePayment from "../models/MembershipFeePayment.js";
+import Membership from "../models/Membership.js";
 import { createNotificationAndPush } from "./createNotification.js";
 
 const PAYSTACK_BASE = "https://api.paystack.co";
@@ -8,6 +9,8 @@ export const MEMBERSHIP_FEE_TYPE = "membership_fee";
 export const MEMBERSHIP_FEE_TARGET = 200; // shown to the office; the switch is manual
 export const MIN_MEMBERSHIP_FEE = 100;
 export const MAX_MEMBERSHIP_FEE = 1000000;
+
+const FINAL_REJECTION_NOTE = "Application rejected for good.";
 
 const toKobo = (naira) => Math.round(Number(naira) * 100);
 
@@ -78,17 +81,25 @@ export async function creditMembershipFee({ userId, amount, reference }) {
 
   const underpaid = toKobo(received) < toKobo(record.amount);
   const duplicate = !underpaid && Boolean(await findPaidMembershipFee(userId));
+  // A checkout finished after the application was refused for good.
+  const refused =
+    !underpaid &&
+    !duplicate &&
+    Boolean(await Membership.exists({ user: userId, status: "rejected", reapplyAllowed: false }));
 
   const changes = {
     status: underpaid ? "underpaid" : "paid",
     amountPaid: received,
     paidAt: new Date(),
-    needsRefund: underpaid || duplicate,
+    needsRefund: underpaid || duplicate || refused,
+    refundReason: refused ? "final-rejection" : "",
     note: underpaid
       ? "Less than the membership fee was received."
       : duplicate
         ? "The membership fee had already been paid."
-        : "",
+        : refused
+          ? FINAL_REJECTION_NOTE
+          : "",
   };
 
   // Only the request that moves it out of "pending" carries on.
@@ -114,6 +125,16 @@ export async function creditMembershipFee({ userId, amount, reference }) {
 
   if (!updated) {
     return describe(await MembershipFeePayment.findOne({ reference }), true);
+  }
+
+  // The final rejection may have landed while this payment was being recorded.
+  if (
+    !updated.needsRefund &&
+    updated.status === "paid" &&
+    (await Membership.exists({ user: userId, status: "rejected", reapplyAllowed: false }))
+  ) {
+    await listFeeForRefund(userId);
+    updated = await MembershipFeePayment.findOne({ reference });
   }
 
   const money = `₦${received.toLocaleString()}`;
@@ -182,4 +203,31 @@ export async function syncMembershipFee(userId) {
   }
 
   return findPaidMembershipFee(userId);
+}
+
+/** Final rejection: list the member's good payment for the office to refund. */
+export async function listFeeForRefund(userId) {
+  const result = await MembershipFeePayment.updateOne(
+    { user: userId, status: "paid", needsRefund: false },
+    { $set: { needsRefund: true, refundReason: "final-rejection", note: FINAL_REJECTION_NOTE } }
+  );
+  return result.modifiedCount > 0;
+}
+
+/**
+ * The applicant may apply again after all: a payment listed because of the
+ * final rejection counts again, unless it has already been refunded.
+ */
+export async function restoreFeeAfterUnlock(userId) {
+  try {
+    const restored = await MembershipFeePayment.findOneAndUpdate(
+      { user: userId, status: "paid", needsRefund: true, refundReason: "final-rejection", refundedAt: null },
+      { $set: { needsRefund: false, refundReason: "", note: "" } },
+      { new: true }
+    );
+    return Boolean(restored);
+  } catch (err) {
+    if (err?.code !== 11000) throw err; // another payment already counts
+    return false;
+  }
 }

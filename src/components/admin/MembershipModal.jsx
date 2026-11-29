@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useFlash } from "../../context/ToastContext.jsx";
+import { formatReapplyDate, reapplyState } from "../../utils/membershipStatus";
 
 const FIELD_GROUPS = [
   {
@@ -68,6 +69,8 @@ function MembershipModal({
   onClose,
   onSave,
   onStatusChange,
+  onAllowReapply,
+  canReview,
 }) {
   const [editing, setEditing] = useState(!!startInEditMode);
   const [form, setForm] = useState(application);
@@ -118,6 +121,52 @@ function MembershipModal({
         </div>
 
         <div className="modal-body">
+          {application.status === "rejected" && (
+            <div className="modal-review-note">
+              <p>
+                <strong>
+                  Rejected
+                  {application.rejectedAt
+                    ? ` on ${formatReapplyDate(application.rejectedAt)}`
+                    : ""}
+                  .
+                </strong>{" "}
+                {application.rejectionReason || "No reason was recorded."}
+              </p>
+              <p className="muted">
+                {
+                  {
+                    open: "The applicant can resubmit now.",
+                    waiting: `The applicant can resubmit after ${
+                      application.reapplyAfter ? formatReapplyDate(application.reapplyAfter) : ""
+                    }.`,
+                    final: "Final: the applicant cannot apply again.",
+                    closed: "Closed: the applicant cannot resubmit unless you allow it.",
+                  }[reapplyState(application)]
+                }
+              </p>
+              {application.reapplyUnlockReason && (
+                <p className="muted">
+                  Reapplying allowed by the office: {application.reapplyUnlockReason}
+                </p>
+              )}
+            </div>
+          )}
+
+          {application.status !== "rejected" &&
+            application.rejectionHistory?.length > 0 && (
+              <div className="modal-review-note">
+                <p>
+                  <strong>Rejected before:</strong>
+                </p>
+                {application.rejectionHistory.map((entry) => (
+                  <p key={entry.rejectedAt}>
+                    {formatReapplyDate(entry.rejectedAt)}: {entry.reason}
+                  </p>
+                ))}
+              </div>
+            )}
+
           {(application.passportPhotoUrl || application.signatureUrl) && (
             <div className="modal-photo-row">
               {application.passportPhotoUrl && (
@@ -215,6 +264,16 @@ function MembershipModal({
                   </button>
                 </>
               )}
+              {canReview &&
+                application.status === "rejected" &&
+                reapplyState(application) !== "open" && (
+                  <button
+                    className="approve-btn"
+                    onClick={() => onAllowReapply(application)}
+                  >
+                    Allow reapply
+                  </button>
+                )}
               <button
                 className="admin-link-btn"
                 onClick={() => setEditing(true)}

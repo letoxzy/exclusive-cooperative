@@ -48,6 +48,34 @@ function MembershipFeePanel({ token }) {
     }
   };
 
+  // Only records that the refund was made. It does not send any money.
+  const markRefunded = async (item) => {
+    if (
+      !window.confirm(
+        `Have you already refunded ${naira(item.amountPaid)} (${item.reference}) in Paystack? This only records it; no money is sent from here.`,
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      apply(
+        await request(
+          `/admin/membership-fee/refunds/${encodeURIComponent(item.reference)}/done`,
+          { method: "POST", token, body: {} },
+        ),
+      );
+      setNotice("Refund recorded.");
+    } catch (err) {
+      setError(err.message || "Failed to record the refund.");
+      load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!info) {
     return error ? (
       <div className="svc-alert error">
@@ -168,6 +196,11 @@ function MembershipFeePanel({ token }) {
           <div className="admin-card-header">
             <h3>Fee payments to check or refund</h3>
           </div>
+          <p className="svc-desc">
+            Refund in your Paystack dashboard first, then mark it here. Mark it
+            straight away: if you allow a rejected applicant to apply again, a
+            payment not yet marked as refunded counts for them again.
+          </p>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
@@ -177,6 +210,7 @@ function MembershipFeePanel({ token }) {
                   <th>Amount</th>
                   <th>Reason</th>
                   <th>Reference</th>
+                  {canManage ? <th>Action</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -191,6 +225,18 @@ function MembershipFeePanel({ token }) {
                     <td>{naira(r.amountPaid)}</td>
                     <td>{r.note}</td>
                     <td>{r.reference}</td>
+                    {canManage ? (
+                      <td>
+                        <button
+                          type="button"
+                          className="svc-save"
+                          disabled={busy}
+                          onClick={() => markRefunded(r)}
+                        >
+                          Mark as refunded
+                        </button>
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>

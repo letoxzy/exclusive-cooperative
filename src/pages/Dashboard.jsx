@@ -8,6 +8,7 @@ import "../styles/dashboard-refresh.css";
 import "../styles/dashboard-balance.css";
 import { useFlash } from "../context/ToastContext.jsx";
 import CreditCelebrations from "../components/CreditCelebrations";
+import { nextStepText, reapplyState } from "../utils/membershipStatus";
 
 // Long amounts get a smaller font so the whole number always fits on one line.
 const figureSize = (text) => {
@@ -603,9 +604,18 @@ function Dashboard() {
       {membershipApp && membershipApp.status === "rejected" && (
         <div className="membership-banner rejected">
           <span>
-            Your membership application was not approved. Contact the
-            cooperative for details.
+            Your membership application was not approved.
+            {membershipApp.rejectionReason
+              ? ` Reason: ${membershipApp.rejectionReason.replace(/[.\s]+$/, "")}.`
+              : ""}{" "}
+            {nextStepText(membershipApp)}
           </span>
+
+          {reapplyState(membershipApp) === "open" && (
+            <Link to="/membership" className="banner-link">
+              Correct and resubmit →
+            </Link>
+          )}
         </div>
       )}
 

@@ -19,6 +19,7 @@ import {
   syncMembershipFee,
   verifyWithPaystack,
 } from "../utils/membershipFee.js";
+import { isFeeExempt, isReapplyOpen } from "../utils/membershipReview.js";
 
 const router = express.Router();
 const PAYSTACK_BASE = "https://api.paystack.co";
@@ -320,8 +321,15 @@ router.post(
     try {
       const { mobile, returnUrl } = req.body || {};
 
-      if (await Membership.exists({ user: req.user._id })) {
+      const application = await Membership.findOne({ user: req.user._id }).lean();
+      if (application && !isReapplyOpen(application)) {
         return res.status(400).json({ message: "You already have a membership application on file." });
+      }
+      if (isFeeExempt(application)) {
+        return res.status(400).json({
+          code: "FEE_NOT_REQUIRED",
+          message: "No fee is due to resubmit your application.",
+        });
       }
 
       const settings = await getMembershipFeeSettings();

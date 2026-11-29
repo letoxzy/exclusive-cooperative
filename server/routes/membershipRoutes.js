@@ -7,6 +7,7 @@ import Notification from "../models/Notification.js";
 import MembershipDraft from "../models/MembershipDraft.js";
 import MembershipFeePayment from "../models/MembershipFeePayment.js";
 import { getMembershipFeeSettings, syncMembershipFee } from "../utils/membershipFee.js";
+import { applicantView, isFeeExempt, isReapplyOpen } from "../utils/membershipReview.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { memberOnly } from "../middleware/membershipMiddleware.js";
 import { uploadBufferToCloudinary } from "../utils/cloudinaryUpload.js";
@@ -69,6 +70,23 @@ const clampStep = (value) => {
   return Number.isFinite(n) ? Math.min(5, Math.max(1, n)) : null;
 };
 
+// A rejected applicant who may reapply starts from what they sent before. The
+// declaration must be agreed to again.
+function draftFromApplication(application) {
+  const data = {};
+  for (const field of APPLICATION_FIELDS) {
+    const value = application[field];
+    if (value !== undefined && value !== null) data[field] = String(value);
+  }
+  return {
+    data,
+    step: 1,
+    maxStep: 5,
+    passportPhotoUrl: application.passportPhotoUrl || "",
+    signatureUrl: application.signatureUrl || "",
+  };
+}
+
 const draftPayload = (draft) =>
   draft
     ? {
@@ -84,7 +102,11 @@ const draftPayload = (draft) =>
 // GET /api/membership/draft  -> { draft: {...} | null }
 router.get("/draft", protect, memberOnly, async (req, res) => {
   try {
-    const draft = await MembershipDraft.findOne({ user: req.user._id }).lean();
+    let draft = await MembershipDraft.findOne({ user: req.user._id }).lean();
+    if (!draft) {
+      const application = await Membership.findOne({ user: req.user._id }).lean();
+      if (isReapplyOpen(application)) draft = draftFromApplication(application);
+    }
     res.json({ draft: draftPayload(draft) });
   } catch (err) {
     console.error("Load membership draft error:", err);
@@ -97,7 +119,8 @@ router.get("/draft", protect, memberOnly, async (req, res) => {
 // fields that are sent are changed.
 router.put("/draft", protect, memberOnly, uploadImages, async (req, res) => {
   try {
-    if (await Membership.exists({ user: req.user._id })) {
+    const sent = await Membership.findOne({ user: req.user._id }).lean();
+    if (sent && !isReapplyOpen(sent)) {
       return res.status(409).json({
         code: "ALREADY_SUBMITTED",
         message: "Your membership application has already been submitted.",
@@ -130,6 +153,20 @@ router.put("/draft", protect, memberOnly, uploadImages, async (req, res) => {
     if (maxStep) update.$max = { maxStep };
     if (!update.$set && !update.$max) update.$set = { updatedAt: new Date() };
 
+    // First save of a correction: store everything sent before, so that
+    // saving one corrected answer does not lose the others.
+    if (sent) {
+      try {
+        await MembershipDraft.updateOne(
+          { user: req.user._id },
+          { $setOnInsert: draftFromApplication(sent) },
+          { upsert: true, setDefaultsOnInsert: false }
+        );
+      } catch (err) {
+        if (err?.code !== 11000) throw err;
+      }
+    }
+
     const save = () =>
       MembershipDraft.findOneAndUpdate({ user: req.user._id }, update, {
         new: true,
@@ -160,16 +197,20 @@ router.get("/fee", protect, memberOnly, async (req, res) => {
   try {
     const [settings, application] = await Promise.all([
       getMembershipFeeSettings(),
-      Membership.exists({ user: req.user._id }),
+      Membership.findOne({ user: req.user._id }).lean(),
     ]);
-    const payment = application ? null : await syncMembershipFee(req.user._id);
+    // Closed: an application is on file and cannot be sent again right now.
+    const closed = Boolean(application) && !isReapplyOpen(application);
+    const exempt = isFeeExempt(application);
+    const payment = closed ? null : await syncMembershipFee(req.user._id);
 
     res.set("Cache-Control", "no-store");
     res.json({
       enabled: settings.enabled,
       amount: settings.enabled ? settings.amount : 0,
+      exempt,
       paid: Boolean(payment),
-      required: settings.enabled && !payment && !application,
+      required: settings.enabled && !payment && !closed && !exempt,
       payment: payment
         ? { amount: payment.amountPaid, reference: payment.reference, paidAt: payment.paidAt }
         : null,
@@ -183,7 +224,7 @@ router.get("/fee", protect, memberOnly, async (req, res) => {
 // GET /api/membership/me
 router.get("/me", protect, memberOnly, async (req, res) => {
   const application = await Membership.findOne({ user: req.user._id });
-  res.json(application);
+  res.json(applicantView(application));
 });
 
 // PATCH /api/membership/me
@@ -266,7 +307,7 @@ router.patch("/me", protect, memberOnly, async (req, res) => {
       await req.user.save();
     }
 
-    res.json(application);
+    res.json(applicantView(application));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -282,7 +323,8 @@ router.post(
   async (req, res) => {
     try {
       const existing = await Membership.findOne({ user: req.user._id });
-      if (existing) {
+      const resubmitting = isReapplyOpen(existing);
+      if (existing && !resubmitting) {
         return res.status(400).json({
           message: "You already have a membership application on file.",
         });
@@ -307,7 +349,7 @@ router.post(
       const feeSettings = await getMembershipFeeSettings();
       const feePayment = await syncMembershipFee(req.user._id);
 
-      if (feeSettings.enabled && !feePayment) {
+      if (feeSettings.enabled && !feePayment && !isFeeExempt(existing)) {
         return res.status(402).json({
           code: "MEMBERSHIP_FEE_REQUIRED",
           amount: feeSettings.amount,
@@ -327,15 +369,47 @@ router.post(
         MembershipDraft.findOne({ user: req.user._id }).lean(),
       ]);
 
-      const application = await Membership.create({
+      const record = {
         ...fields,
-        user: req.user._id,
-        passportPhotoUrl: images.passportPhotoUrl || draft?.passportPhotoUrl || undefined,
-        signatureUrl: images.signatureUrl || draft?.signatureUrl || undefined,
+        passportPhotoUrl:
+          images.passportPhotoUrl || draft?.passportPhotoUrl || existing?.passportPhotoUrl || undefined,
+        signatureUrl:
+          images.signatureUrl || draft?.signatureUrl || existing?.signatureUrl || undefined,
         feeStatus: feePayment ? "paid" : "not-required",
         feeAmount: feePayment ? feePayment.amountPaid : 0,
-        feeReference: feePayment?.reference,
-      });
+        feeReference: feePayment?.reference || "",
+      };
+
+      let application;
+      if (resubmitting) {
+        // An answer the applicant has emptied must not keep its old value.
+        const cleared = {};
+        for (const field of APPLICATION_FIELDS) {
+          if (req.body[field] === "" && field !== "membershipType") cleared[field] = 1;
+        }
+        // The same record goes back for review (one application per person).
+        // Matching on "rejected and allowed" means a double tap, or an admin
+        // changing it at the same moment, changes nothing.
+        application = await Membership.findOneAndUpdate(
+          { _id: existing._id, status: "rejected", reapplyAllowed: true },
+          {
+            $set: { ...record, status: "pending", resubmittedAt: new Date() },
+            $unset: {
+              ...cleared,
+              rejectionReason: 1, reapplyAllowed: 1, reapplyAfter: 1,
+              rejectedAt: 1, rejectedBy: 1,
+            },
+          },
+          { new: true, runValidators: true }
+        );
+        if (!application) {
+          return res.status(409).json({
+            message: "This application has changed. Please reopen the membership page.",
+          });
+        }
+      } else {
+        application = await Membership.create({ ...record, user: req.user._id });
+      }
 
       // The application is saved. A problem with the tidying up below must not
       // tell the applicant that submitting failed.
@@ -350,7 +424,9 @@ router.post(
         await Notification.create({
           user: req.user._id,
           type: "membership",
-          title: "Membership Application Submitted",
+          title: resubmitting
+            ? "Membership Application Resubmitted"
+            : "Membership Application Submitted",
           message:
             "Your membership application has been submitted and is awaiting review.",
         });
@@ -358,7 +434,7 @@ router.post(
         console.error("After membership submission:", cleanupError);
       }
 
-      res.status(201).json(application);
+      res.status(201).json(applicantView(application));
     } catch (err) {
       console.error("Submit membership error:", err);
       res.status(500).json({ message: err.message });

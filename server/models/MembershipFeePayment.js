@@ -16,6 +16,11 @@ const membershipFeePaymentSchema = new mongoose.Schema(
     // Money received that does not count (paid twice, wrong amount...).
     // Flagged for the office to refund; never silently kept.
     needsRefund: { type: Boolean, default: false },
+    // "final-rejection" marks a good payment that is only listed for refund
+    // because the application was refused for good.
+    refundReason: { type: String, default: "" },
+    refundedAt: { type: Date, default: null },
+    refundedByName: { type: String, default: "" },
     note: { type: String, trim: true, maxlength: 300, default: "" },
   },
   { timestamps: true }

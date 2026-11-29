@@ -1562,3 +1562,57 @@ button.loan-type-badge.full-application-badge {
 .admin-notice-modal h3 { margin:0; color:var(--navy); font-size:20px; }
 .admin-notice-modal p { margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
 .admin-notice-button { width:100%; min-height:48px; margin-top:22px; border:0; border-radius:12px; background:var(--navy); color:var(--white); font-weight:800; cursor:pointer; }
+
+/* Reject membership application */
+.reject-choices {
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+}
+
+.reject-choices legend {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.reject-choices label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  color: #334155;
+  cursor: pointer;
+}
+
+.reject-choices input {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.reject-fee-effect {
+  margin: 14px 0 0;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.admin-action-modal-confirm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modal-review-note {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #f2c9c4;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #172033;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.modal-review-note p {
+  margin: 0 0 4px;
+}

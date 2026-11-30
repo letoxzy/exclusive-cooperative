@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaDownload, FaTimes } from "react-icons/fa";
 import {
+  OPEN_INSTALL_EVENT,
+  clearInstallEvent,
   getInstallEvent,
+  isInAppBrowser,
   isInstalledApp,
   isIos,
   onInstallChange,
@@ -49,12 +52,21 @@ function ShareIcon() {
  *    install box.
  *  - iPhone / iPad: Apple gives websites no install button, so we show the two
  *    steps (Share, then Add to Home Screen).
- * Hidden once installed, on the admin page, and for two weeks after "Not now".
+ * It appears by itself, and is hidden once installed, on the admin page, and for
+ * two weeks after "Not now". The "Install our app" link in the footer opens it
+ * at any time, with written steps for browsers that have no install button.
  */
 function InstallPrompt() {
   const location = useLocation();
   const [mode, setMode] = useState(null); // "native" | "ios" | null
   const [visible, setVisible] = useState(false);
+  const [requested, setRequested] = useState(false); // opened from the footer
+
+  useEffect(() => {
+    const open = () => setRequested(true);
+    window.addEventListener(OPEN_INSTALL_EVENT, open);
+    return () => window.removeEventListener(OPEN_INSTALL_EVENT, open);
+  }, []);
 
   // Work out which kind of offer (if any) applies to this browser.
   useEffect(() => {
@@ -95,21 +107,29 @@ function InstallPrompt() {
       // Not being able to remember the choice is fine.
     }
     setVisible(false);
+    setRequested(false);
   };
 
   const install = async () => {
     const event = getInstallEvent();
     if (!event) return;
-    event.prompt();
     try {
+      await event.prompt();
       await event.userChoice;
     } finally {
+      clearInstallEvent();
       setVisible(false);
+      setRequested(false);
     }
   };
 
   // Staff work on the admin page in a browser, so no offer there.
-  if (!visible || !mode || location.pathname.startsWith("/admin")) return null;
+  const show = requested || (visible && mode);
+  if (!show || location.pathname.startsWith("/admin")) return null;
+
+  // What this browser can actually do.
+  let kind = mode || "manual";
+  if (kind !== "native" && isInAppBrowser()) kind = "inapp";
 
   return (
     <div className="install-prompt" role="dialog" aria-label="Install the app">
@@ -129,7 +149,7 @@ function InstallPrompt() {
       <div className="install-body">
         <strong>Install the Exclusive Cooperative app</strong>
 
-        {mode === "native" ? (
+        {kind === "native" ? (
           <>
             <p>Open your account faster from your home screen, like any other app.</p>
             <div className="install-actions">
@@ -143,10 +163,30 @@ function InstallPrompt() {
           </>
         ) : (
           <>
-            <p>
-              Tap <ShareIcon /> <strong>Share</strong> at the bottom of your
-              screen, then choose <strong>Add to Home Screen</strong>.
-            </p>
+            {kind === "ios" && (
+              <p>
+                Tap <ShareIcon /> <strong>Share</strong> (it may be inside the
+                browser&apos;s <strong>•••</strong> menu), then choose{" "}
+                <strong>Add to Home Screen</strong>. If you cannot find it, open
+                this website in Safari.
+              </p>
+            )}
+            {kind === "manual" && (
+              <p>
+                Open your browser&apos;s menu (<strong>⋮</strong>), then choose{" "}
+                <strong>Install app</strong> or{" "}
+                <strong>Add to Home screen</strong>. If you came here from a link
+                in another app, first choose <strong>Open in Chrome</strong>.
+                If it is already installed, open it from your home screen.
+              </p>
+            )}
+            {kind === "inapp" && (
+              <p>
+                This app&apos;s built-in browser cannot install it. Open the menu
+                and choose <strong>Open in browser</strong> (Chrome on Android,
+                Safari on iPhone), then try again.
+              </p>
+            )}
             <div className="install-actions">
               <button type="button" className="install-no" onClick={snooze}>
                 Got it

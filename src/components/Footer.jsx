@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { InstagramIcon, TiktokIcon, FacebookIcon, XIcon } from "./Icons";
 import "../styles/footer.css";
+import { isInstalledApp, openInstallHelp } from "../utils/pwa";
 
 function Footer() {
   const year = new Date().getFullYear();
@@ -26,6 +27,15 @@ function Footer() {
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/delete-account">Delete account</Link>
+          {!isInstalledApp() && (
+            <button
+              type="button"
+              className="footer-install"
+              onClick={openInstallHelp}
+            >
+              Install our app
+            </button>
+          )}
         </div>
 
         <div className="footer-col">

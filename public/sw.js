@@ -5,7 +5,11 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(OFFLINE_CACHE)
-      .then((cache) => cache.addAll([OFFLINE_URL, "/icons/icon-192.png"]))
+      .then(async (cache) => {
+        await cache.add(OFFLINE_URL);
+        // A missing picture must never stop the app (and notifications) working.
+        await cache.add("/icons/icon-192.png").catch(() => {});
+      })
       .then(() => self.skipWaiting()),
   );
 });

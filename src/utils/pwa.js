@@ -29,6 +29,17 @@ if (typeof window !== "undefined") {
 
 export const getInstallEvent = () => installEvent;
 
+/** Chrome's offer can be used only once. */
+export const clearInstallEvent = () => {
+  installEvent = null;
+  notify();
+};
+
+/** Opens the install box from a link or button (see InstallPrompt). */
+export const OPEN_INSTALL_EVENT = "open-install-help";
+export const openInstallHelp = () =>
+  window.dispatchEvent(new Event(OPEN_INSTALL_EVENT));
+
 export const onInstallChange = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -49,6 +60,15 @@ export const isIos = () => {
     /iphone|ipad|ipod/i.test(ua) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
+};
+
+/** The browser built into Facebook, Instagram and similar apps cannot install. */
+export const isInAppBrowser = () => {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(ua)) return true;
+  // On iPhone, real browsers say "Safari"; most in-app browsers do not.
+  return isIos() && !/safari/i.test(ua) && window.navigator.standalone !== true;
 };
 
 // ---- setup -----------------------------------------------------------------------

@@ -1,11 +1,16 @@
 import { Link } from "react-router-dom";
 import "../styles/home.css";
 import GallerySlider from "../components/home/GallerySlider";
+import SectionImage from "../components/home/SectionImage";
+import CountUp from "../components/home/CountUp";
+import useScrollReveal from "../hooks/useScrollReveal";
 import { Helmet } from "react-helmet-async";
 
 function Home() {
+  const pageRef = useScrollReveal();
+
   return (
-    <div className="home-page">
+    <div className="home-page" ref={pageRef}>
       <Helmet>
         <title>Exclusive Cooperative | Savings & Loans in Oshodi-Isolo</title>
 
@@ -94,24 +99,26 @@ function Home() {
             </Link>
           </div>
         </div>
+
+        <SectionImage name="hero" className="hero-photo" priority />
       </section>
       <GallerySlider />
       {/* =========================
           AT A GLANCE
       ========================= */}
       <section className="highlight-strip">
-        <div className="highlight-item">
-          <span className="highlight-number">200</span>
+        <div className="highlight-item" data-reveal="up">
+          <CountUp value={200} />
           <span className="highlight-label">Founding member intake</span>
         </div>
 
-        <div className="highlight-item">
-          <span className="highlight-number">₦10,000</span>
+        <div className="highlight-item" data-reveal="up">
+          <CountUp value={10000} prefix="₦" />
           <span className="highlight-label">Minimum monthly savings</span>
         </div>
 
-        <div className="highlight-item">
-          <span className="highlight-number">3</span>
+        <div className="highlight-item" data-reveal="up">
+          <CountUp value={3} />
           <span className="highlight-label">Flexible savings frequencies</span>
         </div>
       </section>
@@ -121,9 +128,11 @@ function Home() {
       ========================= */}
       <section className="home-about">
         <div className="home-about-content">
+          <SectionImage name="about" className="about-photo" />
+
           <p className="section-eyebrow">WHO WE ARE</p>
 
-          <h2>A cooperative built around its members.</h2>
+          <h2 data-reveal="up">A cooperative built around its members.</h2>
 
           <p>
             Exclusive Cooperative Multipurpose Society Limited exists to
@@ -143,7 +152,7 @@ function Home() {
         </div>
 
         <div className="home-about-side">
-          <div className="about-value">
+          <div className="about-value" data-reveal="up">
             <span className="value-number">01</span>
             <div>
               <h3>Discipline</h3>
@@ -154,7 +163,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="about-value">
+          <div className="about-value" data-reveal="up">
             <span className="value-number">02</span>
             <div>
               <h3>Trust</h3>
@@ -165,7 +174,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="about-value">
+          <div className="about-value" data-reveal="up">
             <span className="value-number">03</span>
             <div>
               <h3>Shared Growth</h3>
@@ -182,19 +191,23 @@ function Home() {
           SERVICES
       ========================= */}
       <section className="services">
-        <div className="section-heading">
-          <p className="section-eyebrow">OUR SERVICES</p>
+        <div className="section-intro">
+          <div className="section-heading" data-reveal="up">
+            <p className="section-eyebrow">OUR SERVICES</p>
 
-          <h2>Cooperative services designed for members.</h2>
+            <h2>Cooperative services designed for members.</h2>
 
-          <p>
-            Manage your cooperative activities through one secure member
-            experience.
-          </p>
+            <p>
+              Manage your cooperative activities through one secure member
+              experience.
+            </p>
+          </div>
+
+          <SectionImage name="services" />
         </div>
 
         <div className="service-grid">
-          <div className="service-card">
+          <div className="service-card" data-reveal="up">
             <span className="service-number">01</span>
 
             <h3>Savings</h3>
@@ -207,7 +220,7 @@ function Home() {
             <Link to="/savings">Explore Savings →</Link>
           </div>
 
-          <div className="service-card">
+          <div className="service-card" data-reveal="up">
             <span className="service-number">02</span>
 
             <h3>Loans</h3>
@@ -220,7 +233,7 @@ function Home() {
             <Link to="/loans">Explore Loans →</Link>
           </div>
 
-          <div className="service-card">
+          <div className="service-card" data-reveal="up">
             <span className="service-number">03</span>
 
             <h3>Withdrawals</h3>
@@ -233,7 +246,7 @@ function Home() {
             <Link to="/withdrawals">View Withdrawals →</Link>
           </div>
 
-          <div className="service-card">
+          <div className="service-card" data-reveal="up">
             <span className="service-number">04</span>
 
             <h3>Dividends</h3>
@@ -246,7 +259,7 @@ function Home() {
             <Link to="/dashboard">View Your Account →</Link>
           </div>
 
-          <div className="service-card">
+          <div className="service-card" data-reveal="up">
             <span className="service-number">05</span>
 
             <h3>Membership</h3>
@@ -259,7 +272,7 @@ function Home() {
             <Link to="/register">Become a Member →</Link>
           </div>
 
-          <div className="service-card service-card-account">
+          <div className="service-card service-card-account" data-reveal="up">
             <span className="service-number">06</span>
 
             <h3>Member Account</h3>
@@ -278,16 +291,20 @@ function Home() {
           HOW IT WORKS
       ========================= */}
       <section className="how-section">
-        <div className="section-heading">
-          <p className="section-eyebrow">HOW IT WORKS</p>
+        <div className="section-intro section-intro-flip">
+          <div className="section-heading" data-reveal="up">
+            <p className="section-eyebrow">HOW IT WORKS</p>
 
-          <h2>Simple steps. Shared progress.</h2>
+            <h2>Simple steps. Shared progress.</h2>
 
-          <p>Your cooperative journey starts with disciplined participation.</p>
+            <p>Your cooperative journey starts with disciplined participation.</p>
+          </div>
+
+          <SectionImage name="how-it-works" />
         </div>
 
         <div className="steps-grid">
-          <div className="step-card">
+          <div className="step-card" data-reveal="up">
             <span className="step-number">01</span>
 
             <h3>Become a Member</h3>
@@ -298,7 +315,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="step-card">
+          <div className="step-card" data-reveal="up">
             <span className="step-number">02</span>
 
             <h3>Build Your Savings</h3>
@@ -308,7 +325,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="step-card">
+          <div className="step-card" data-reveal="up">
             <span className="step-number">03</span>
 
             <h3>Access Services</h3>
@@ -319,7 +336,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="step-card">
+          <div className="step-card" data-reveal="up">
             <span className="step-number">04</span>
 
             <h3>Grow Together</h3>
@@ -339,16 +356,18 @@ function Home() {
         <div className="why-content">
           <p className="section-eyebrow">WHY EXCLUSIVE</p>
 
-          <h2>Built on participation, responsibility and trust.</h2>
+          <h2 data-reveal="up">Built on participation, responsibility and trust.</h2>
 
           <p>
             A strong cooperative depends on responsible members, transparent
             management, and a shared commitment to growth.
           </p>
+
+          <SectionImage name="why" className="why-photo" />
         </div>
 
         <div className="why-grid">
-          <div className="why-item">
+          <div className="why-item" data-reveal="up">
             <span>✓</span>
             <div>
               <h3>Member Focused</h3>
@@ -356,7 +375,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="why-item">
+          <div className="why-item" data-reveal="up">
             <span>✓</span>
             <div>
               <h3>Transparent Records</h3>
@@ -367,7 +386,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="why-item">
+          <div className="why-item" data-reveal="up">
             <span>✓</span>
             <div>
               <h3>Secure Member Access</h3>
@@ -378,7 +397,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="why-item">
+          <div className="why-item" data-reveal="up">
             <span>✓</span>
             <div>
               <h3>Responsible Growth</h3>
@@ -395,14 +414,18 @@ function Home() {
           COOPERATIVE VALUES
       ========================= */}
       <section className="values-section">
-        <div className="section-heading">
-          <p className="section-eyebrow">OUR VALUES</p>
+        <div className="section-intro">
+          <div className="section-heading" data-reveal="up">
+            <p className="section-eyebrow">OUR VALUES</p>
 
-          <h2>What we stand for.</h2>
+            <h2>What we stand for.</h2>
+          </div>
+
+          <SectionImage name="values" />
         </div>
 
         <div className="values-grid">
-          <div className="value-card">
+          <div className="value-card" data-reveal="up">
             <span>01</span>
             <h3>Trust</h3>
             <p>
@@ -411,19 +434,19 @@ function Home() {
             </p>
           </div>
 
-          <div className="value-card">
+          <div className="value-card" data-reveal="up">
             <span>02</span>
             <h3>Discipline</h3>
             <p>Promoting consistent savings and responsible participation.</p>
           </div>
 
-          <div className="value-card">
+          <div className="value-card" data-reveal="up">
             <span>03</span>
             <h3>Transparency</h3>
             <p>Keeping cooperative activities clear and accountable.</p>
           </div>
 
-          <div className="value-card">
+          <div className="value-card" data-reveal="up">
             <span>04</span>
             <h3>Unity</h3>
             <p>Working together toward shared economic and social goals.</p>
@@ -439,16 +462,18 @@ function Home() {
           CTA
       ========================= */}
       <section className="cta-banner">
+        <SectionImage name="join" className="cta-photo" />
+
         <p className="section-eyebrow">JOIN THE COMMUNITY</p>
 
-        <h2>Ready to start building with Exclusive Cooperative?</h2>
+        <h2 data-reveal="up">Ready to start building with Exclusive Cooperative?</h2>
 
         <p>
           Become a member and take the first step toward disciplined savings and
           shared growth.
         </p>
 
-        <div className="cta-actions">
+        <div className="cta-actions" data-reveal="up">
           <Link to="/membership" className="btn-primary">
             Start Your Application
           </Link>

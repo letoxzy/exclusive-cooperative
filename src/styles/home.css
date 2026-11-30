@@ -472,7 +472,7 @@
   margin: 0 0 18px;
 }
 
-.why-content > p:last-child {
+.why-content > p:not(.section-eyebrow) {
   color: var(--muted);
 
   font-size: 14px;
@@ -1051,5 +1051,217 @@
   .home-about {
     padding-left: 18px;
     padding-right: 18px;
+  }
+}
+
+
+/* =========================================
+   SECTION IMAGES
+========================================= */
+
+.section-photo {
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--gold-soft);
+  box-shadow: 0 18px 40px rgba(11, 31, 58, 0.12);
+}
+
+/* Any photo shape is cropped to fit the same frame. */
+.section-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+@media (hover: hover) {
+  .section-photo:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 52px;
+  align-items: center;
+  padding-left: max(20px, calc((100% - 1120px) / 2));
+  padding-right: max(20px, calc((100% - 1120px) / 2));
+}
+
+.hero-content {
+  text-align: left;
+}
+
+.hero-sub {
+  margin-left: 0;
+}
+
+.hero-actions {
+  justify-content: flex-start;
+}
+
+.about-photo {
+  margin-bottom: 30px;
+}
+
+.section-intro {
+  max-width: 1100px;
+  margin: 0 auto 42px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.section-intro .section-heading {
+  margin: 0;
+  text-align: left;
+}
+
+.section-intro-flip .section-heading {
+  order: 2;
+}
+
+.why-photo {
+  margin-top: 28px;
+}
+
+.why-section {
+  align-items: center;
+}
+
+/* Line the value cards up with the other sections. */
+.values-grid {
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.values-section .section-intro {
+  max-width: 1060px;
+}
+
+.cta-photo {
+  max-width: 520px;
+  margin: 0 auto 34px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .hero-content {
+    text-align: center;
+  }
+
+  .hero-sub {
+    margin-left: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-photo {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .section-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    max-width: 560px;
+  }
+
+  .section-intro .section-heading {
+    text-align: center;
+  }
+
+  .section-intro-flip .section-heading {
+    order: 0;
+  }
+}
+
+/* =========================================
+   ANIMATIONS
+   Skipped for anyone who asks for reduced motion.
+========================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero text arrives as the page opens. */
+  .hero-content > * {
+    animation: home-rise 0.7s ease backwards;
+  }
+
+  .hero-content > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .hero-content > :nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .hero-content > :nth-child(4) {
+    animation-delay: 0.36s;
+  }
+
+  /* Everything else animates when scrolled into view (useScrollReveal). */
+  [data-reveal-state="waiting"] {
+    opacity: 0;
+  }
+
+  /* "backwards" lets the hover effects keep working afterwards. */
+  [data-reveal-state="in"] {
+    animation: home-rise 0.7s ease backwards;
+  }
+
+  [data-reveal="zoom"][data-reveal-state="in"] {
+    animation-name: home-zoom;
+  }
+
+  /* The hero picture floats gently. */
+  .hero-photo img {
+    animation: home-float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+@keyframes home-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes home-float {
+  0%,
+  100% {
+    transform: scale(1.06) translateY(-1.5%);
+  }
+
+  50% {
+    transform: scale(1.06) translateY(1.5%);
   }
 }

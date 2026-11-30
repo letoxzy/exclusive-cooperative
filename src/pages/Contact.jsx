@@ -9,6 +9,8 @@ import {
   MapPinIcon,
 } from "../components/Icons";
 import "../styles/contact.css";
+import PageImage from "../components/PageImage";
+import useScrollReveal from "../hooks/useScrollReveal";
 import { Helmet } from "react-helmet-async";
 import { useFlash } from "../context/ToastContext.jsx";
 
@@ -20,6 +22,7 @@ function Contact() {
   });
 
   const [sent, setSent] = useState(false);
+  const pageRef = useScrollReveal();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   useFlash(error, "error");
@@ -59,7 +62,7 @@ function Contact() {
   };
 
   return (
-    <div className="contact-page">
+    <div className="contact-page" ref={pageRef}>
       <Helmet>
         <title>Contact Us | Exclusive Cooperative Oshodi-Isolo</title>
 
@@ -73,15 +76,19 @@ function Contact() {
           href="https://www.exclusivecooperative.com/contact"
         />
       </Helmet>
-      <header className="page-hero">
-        <p className="eyebrow">Contact</p>
+      <header className="page-hero has-photo">
+        <div className="hero-words">
+          <p className="eyebrow">Contact</p>
 
-        <h1>We're here to help</h1>
+          <h1>We're here to help</h1>
 
-        <p className="page-hero-sub">
-          Questions about membership, savings, or loans? Reach out — we
-          typically respond within 24–48 hours.
-        </p>
+          <p className="page-hero-sub">
+            Questions about membership, savings, or loans? Reach out — we
+            typically respond within 24–48 hours.
+          </p>
+        </div>
+
+        <PageImage name="contact-hero" priority />
       </header>
 
       <section className="contact-grid">
@@ -151,6 +158,8 @@ function Contact() {
               </a>
             </div>
           </div>
+
+          <PageImage name="contact-location" className="location-photo" />
         </div>
 
         <div className="contact-form-card">

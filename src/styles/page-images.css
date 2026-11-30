@@ -1,0 +1,166 @@
+/* =========================================
+   PICTURES ON THE MENU PAGES
+   Class names are doubled where needed because each page's own stylesheet
+   styles the same headings, and they can load in any order.
+========================================= */
+
+.page-photo {
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--gold-soft);
+  box-shadow: 0 14px 32px rgba(11, 31, 58, 0.12);
+}
+
+/* Any photo shape is cropped to fit the same frame. */
+.page-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+@media (hover: hover) {
+  .page-photo:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Page tops: words on the left, picture on the right ---------- */
+.page-hero.has-photo,
+.gallery-hero.has-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: center;
+  padding-left: max(20px, calc((100% - 1100px) / 2));
+  padding-right: max(20px, calc((100% - 1100px) / 2));
+  text-align: left;
+}
+
+.has-photo .hero-words > * {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.has-photo .page-photo {
+  max-width: 480px;
+  justify-self: end;
+}
+
+/* The loan eligibility card overlaps the bottom of the Loans page top. */
+.loans-page .page-hero.has-photo {
+  padding-bottom: 90px;
+}
+
+/* ---------- Inside the pages ---------- */
+.about-block .page-photo {
+  margin-bottom: 20px;
+}
+
+.values-photo.page-photo {
+  max-width: 520px;
+  margin: 0 auto 32px;
+}
+
+/* A picture across the top of a card. */
+.detail-card .card-photo,
+.loan-card .card-photo {
+  margin-bottom: 18px;
+  box-shadow: none;
+}
+
+.eligibility.has-photo {
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.contact-info .location-photo {
+  margin-top: 4px;
+  max-width: 420px;
+}
+
+/* ---------- Membership form and Withdrawals ---------- */
+.membership-hero .membership-photo {
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  margin: 20px auto 0;
+}
+
+.withdrawals-heading.has-photo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+}
+
+.withdrawals-heading .withdrawals-photo {
+  flex: 0 0 280px;
+  width: 280px;
+}
+
+@media (max-width: 900px) {
+  .page-hero.has-photo,
+  .gallery-hero.has-photo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    text-align: center;
+  }
+
+  .has-photo .hero-words > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .has-photo .page-photo {
+    justify-self: center;
+  }
+
+  .eligibility.has-photo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 600px) {
+  .withdrawals-heading.has-photo {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .withdrawals-heading .withdrawals-photo {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* ---------- Animations (skipped with reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .page-photo-top {
+    animation: page-photo-in 0.8s ease backwards;
+  }
+
+  .page-photo[data-reveal-state="waiting"] {
+    opacity: 0;
+  }
+
+  .page-photo[data-reveal-state="in"] {
+    animation: page-photo-in 0.7s ease backwards;
+  }
+}
+
+@keyframes page-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}

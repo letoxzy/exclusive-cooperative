@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import "../styles/membership.css";
+import PageImage from "../components/PageImage";
 import { useFlash, useToast } from "../context/ToastContext.jsx";
 import useMembershipDraft from "../hooks/useMembershipDraft";
 import { nextStepText, reapplyState } from "../utils/membershipStatus";
@@ -662,6 +663,9 @@ function Membership() {
                 ? `A membership fee of ${feeText} applies to new applications.`
                 : "Applicants within the first 200 intake are exempt from the application fee."}
           </p>
+          {step === 1 && (
+            <PageImage name="membership-hero" className="membership-photo" priority />
+          )}
         </header>
 
         {correcting && (

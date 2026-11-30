@@ -543,7 +543,7 @@ router.post("/me/avatar/preset", protect, async (req, res) => {
   try {
     const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
     const protocol = forwardedProto || req.protocol || "https";
-    const avatarUrl = `${protocol}://${req.get("host")}/api/users/me/avatar-presets/${key}`;
+    const avatarUrl = `${protocol}://${req.get("host")}/api/users/me/avatar-presets/${key}?v=2`;
     req.user.avatarUrl = avatarUrl;
     await req.user.save();
     return res.json({ avatarUrl });

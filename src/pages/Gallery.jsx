@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FaPlay, FaTimes } from "react-icons/fa";
 import request from "../utils/api";
 import "../styles/gallery.css";
+import PageImage from "../components/PageImage";
 import { Helmet } from "react-helmet-async";
 
 function Gallery() {
@@ -60,13 +61,17 @@ function Gallery() {
         />
       </Helmet>
 
-      <section className="gallery-hero">
-        <p className="eyebrow">Our Gallery</p>
-        <h1>Moments from Exclusive Cooperative</h1>
-        <p>
-          Explore photographs and videos from our meetings, training sessions,
-          events, and community activities.
-        </p>
+      <section className="gallery-hero has-photo">
+        <div className="hero-words">
+          <p className="eyebrow">Our Gallery</p>
+          <h1>Moments from Exclusive Cooperative</h1>
+          <p>
+            Explore photographs and videos from our meetings, training sessions,
+            events, and community activities.
+          </p>
+        </div>
+
+        <PageImage name="gallery-hero" priority />
       </section>
 
       <section className="gallery-content">

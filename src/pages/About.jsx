@@ -7,10 +7,14 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import "../styles/about.css";
+import PageImage from "../components/PageImage";
+import useScrollReveal from "../hooks/useScrollReveal";
 
 function About() {
+  const pageRef = useScrollReveal();
+
   return (
-    <div className="about-page">
+    <div className="about-page" ref={pageRef}>
       <Helmet>
         <title>
           About Us | Exclusive Cooperative Multipurpose Society Limited
@@ -27,20 +31,26 @@ function About() {
         />
       </Helmet>
 
-      <header className="page-hero">
-        <p className="eyebrow">About Us</p>
+      <header className="page-hero has-photo">
+        <div className="hero-words">
+          <p className="eyebrow">About Us</p>
 
-        <h1>A cooperative built on trust, discipline, and shared growth</h1>
+          <h1>A cooperative built on trust, discipline, and shared growth</h1>
 
-        <p className="page-hero-sub">
-          Exclusive (Oshodi/Isolo) Cooperative Multipurpose Society Limited
-          exists to help members build consistent savings habits and access fair
-          financial support when they need it.
-        </p>
+          <p className="page-hero-sub">
+            Exclusive (Oshodi/Isolo) Cooperative Multipurpose Society Limited
+            exists to help members build consistent savings habits and access fair
+            financial support when they need it.
+          </p>
+        </div>
+
+        <PageImage name="about-hero" priority />
       </header>
 
       <section className="about-grid">
         <div className="about-block">
+          <PageImage name="about-mission" />
+
           <h2>Our Mission</h2>
 
           <p>
@@ -51,6 +61,8 @@ function About() {
         </div>
 
         <div className="about-block">
+          <PageImage name="about-who" />
+
           <h2>Who We Are</h2>
 
           <p>
@@ -64,6 +76,8 @@ function About() {
 
       <section className="values-section">
         <h2>What We Stand For</h2>
+
+        <PageImage name="about-values" className="values-photo" />
 
         <div className="values-grid">
           <div className="value-card">

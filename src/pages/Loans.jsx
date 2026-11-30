@@ -4,10 +4,13 @@ import { Helmet } from "react-helmet-async";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import "../styles/loans.css";
+import PageImage from "../components/PageImage";
+import useScrollReveal from "../hooks/useScrollReveal";
 
 function Loans() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const pageRef = useScrollReveal();
 
   const [eligibility, setEligibility] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -66,7 +69,7 @@ function Loans() {
   };
 
   return (
-    <div className="loans-page">
+    <div className="loans-page" ref={pageRef}>
       <Helmet>
         <title>Cooperative Loans | Exclusive Cooperative Lagos</title>
 
@@ -81,15 +84,19 @@ function Loans() {
         />
       </Helmet>
 
-      <header className="page-hero">
-        <p className="eyebrow">Loans</p>
+      <header className="page-hero has-photo">
+        <div className="hero-words">
+          <p className="eyebrow">Loans</p>
 
-        <h1>Support when you need it, on fair member-first terms</h1>
+          <h1>Support when you need it, on fair member-first terms</h1>
 
-        <p className="page-hero-sub">
-          Active, savings-consistent members can access loan facilities designed
-          to be achievable — not another burden.
-        </p>
+          <p className="page-hero-sub">
+            Active, savings-consistent members can access loan facilities designed
+            to be achievable — not another burden.
+          </p>
+        </div>
+
+        <PageImage name="loans-hero" priority />
       </header>
 
       <section className="loan-calculator">
@@ -251,6 +258,7 @@ function Loans() {
         <div className="loan-grid">
           {loanTypes.map((loan) => (
             <div className="loan-card" key={loan.value}>
+              <PageImage name={`loan-${loan.value}`} className="card-photo" />
               <h3>{loan.name}</h3>
               <p>{loan.desc}</p>
             </div>
@@ -258,27 +266,31 @@ function Loans() {
         </div>
       </section>
 
-      <section className="eligibility">
-        <h2>Eligibility</h2>
+      <section className="eligibility has-photo">
+        <PageImage name="loans-eligibility" />
 
-        <ul>
-          <li>Registered member in good standing</li>
+        <div>
+          <h2>Eligibility</h2>
 
-          <li>Membership application must be approved by the cooperative</li>
+          <ul>
+            <li>Registered member in good standing</li>
 
-          <li>Consistent savings history with the cooperative</li>
+            <li>Membership application must be approved by the cooperative</li>
 
-          <li>Loan amount is capped at the configured savings multiplier</li>
+            <li>Consistent savings history with the cooperative</li>
 
-          <li>
-            Members cannot have another active or pending loan application
-          </li>
+            <li>Loan amount is capped at the configured savings multiplier</li>
 
-          <li>
-            Membership does not automatically guarantee a loan — each request is
-            reviewed
-          </li>
-        </ul>
+            <li>
+              Members cannot have another active or pending loan application
+            </li>
+
+            <li>
+              Membership does not automatically guarantee a loan — each request is
+              reviewed
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section className="cta-banner">

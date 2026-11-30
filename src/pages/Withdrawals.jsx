@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import "../styles/withdrawals.css";
+import PageImage from "../components/PageImage";
 import { useFlash } from "../context/ToastContext.jsx";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
@@ -582,7 +583,7 @@ function Withdrawals() {
 
   return (
     <main className="withdrawals-page">
-      <div className="withdrawals-heading">
+      <div className="withdrawals-heading has-photo">
         <div>
           <p className="eyebrow">Savings & Loans</p>
           <h1>Withdrawals</h1>
@@ -591,6 +592,7 @@ function Withdrawals() {
             an active loan. Each balance is kept separate.
           </p>
         </div>
+        <PageImage name="withdrawals-hero" className="withdrawals-photo" priority />
       </div>
 
 

@@ -1,10 +1,14 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import "../styles/savings.css";
+import PageImage from "../components/PageImage";
+import useScrollReveal from "../hooks/useScrollReveal";
 
 function Savings() {
+  const pageRef = useScrollReveal();
+
   return (
-    <div className="savings-page">
+    <div className="savings-page" ref={pageRef}>
       <Helmet>
         <title>Cooperative Savings | Exclusive Cooperative Lagos</title>
 
@@ -19,20 +23,26 @@ function Savings() {
         />
       </Helmet>
 
-      <header className="page-hero">
-        <p className="eyebrow">Savings</p>
+      <header className="page-hero has-photo">
+        <div className="hero-words">
+          <p className="eyebrow">Savings</p>
 
-        <h1>Build a savings habit that actually sticks</h1>
+          <h1>Build a savings habit that actually sticks</h1>
 
-        <p className="page-hero-sub">
-          Members choose a Daily, Weekly, or Monthly contribution frequency,
-          with a minimum regular contribution of ₦10,000. Each contribution
-          is split between locked savings and the current month's withdrawal pool.
-        </p>
+          <p className="page-hero-sub">
+            Members choose a Daily, Weekly, or Monthly contribution frequency,
+            with a minimum regular contribution of ₦10,000. Each contribution
+            is split between locked savings and the current month's withdrawal pool.
+          </p>
+        </div>
+
+        <PageImage name="savings-hero" priority />
       </header>
 
       <section className="savings-detail">
         <div className="detail-card featured">
+          <PageImage name="savings-minimum" className="card-photo" />
+
           <h3>Minimum Regular Contribution</h3>
 
           <p className="big-figure">₦10,000</p>
@@ -45,6 +55,8 @@ function Savings() {
         </div>
 
         <div className="detail-card">
+          <PageImage name="savings-frequency" className="card-photo" />
+
           <h3>Choose Your Frequency</h3>
 
           <ul>
@@ -59,6 +71,8 @@ function Savings() {
         </div>
 
         <div className="detail-card">
+          <PageImage name="savings-voluntary" className="card-photo" />
+
           <h3>Voluntary Savings</h3>
 
           <p>

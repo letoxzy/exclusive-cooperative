@@ -117,6 +117,29 @@ button.download-primary-button {
   font-size: 13px;
 }
 
+.download-count {
+  width: fit-content;
+  margin-top: 22px;
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #dfe8e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #52625b;
+  font-size: 13px;
+}
+
+.download-count svg {
+  color: var(--navy);
+}
+
+.download-count strong {
+  color: #102d23;
+  font-size: 15px;
+}
+
 .download-notice {
   margin-top: 24px;
   padding: 20px;

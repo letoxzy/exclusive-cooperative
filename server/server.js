@@ -20,6 +20,7 @@ import reconciliationRoutes from "./routes/reconciliationRoutes.js";
 import manualContributionRoutes from "./routes/manualContributionRoutes.js";
 import savingsSummaryRoutes from "./routes/savingsSummaryRoutes.js";
 import { appConfigHandler, appGate } from "./middleware/appGate.js";
+import { appDownloadsHandler } from "./utils/apkDownloads.js";
 import { startLoanOverdueScheduler } from "./services/loanOverdueService.js";
 import { startContributionReminderScheduler } from "./services/contributionReminderService.js";
 import { ensureChartOfAccounts } from "./services/ledger.js";
@@ -106,6 +107,7 @@ const authLimiter = rateLimit({
 });
 
 app.get("/api/app-config", appConfigHandler);
+app.get("/api/app-downloads", appDownloadsHandler);
 app.use("/api", appGate);
 
 app.use("/api/auth", authLimiter, authRoutes);

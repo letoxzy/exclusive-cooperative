@@ -45,6 +45,7 @@ export function readRelease(config) {
 
 function DownloadApp() {
   const [release, setRelease] = useState(() => readRelease(null));
+  const [downloads, setDownloads] = useState(null); // null = not known, so hidden
 
   useEffect(() => {
     let active = true;
@@ -53,6 +54,13 @@ function DownloadApp() {
         if (active) setRelease(readRelease(config));
       })
       .catch(() => {}); // The button still works with the latest-release link.
+    request("/app-downloads")
+      .then((data) => {
+        if (active && Number.isInteger(data?.count) && data.count >= 0) {
+          setDownloads(data.count);
+        }
+      })
+      .catch(() => {}); // No number is better than a wrong one.
     return () => {
       active = false;
     };
@@ -97,6 +105,16 @@ function DownloadApp() {
               Access your Exclusive Cooperative account on your Android phone,
               with membership, savings, loans, and account tools in one place.
             </p>
+
+            {downloads !== null && (
+              <p className="download-count">
+                <FaDownload aria-hidden="true" />
+                <span>
+                  <strong>{downloads.toLocaleString("en-NG")}</strong>{" "}
+                  {downloads === 1 ? "download" : "downloads"}
+                </span>
+              </p>
+            )}
 
             {iphone ? (
               <div className="download-notice">

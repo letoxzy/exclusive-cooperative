@@ -14,11 +14,12 @@ const sections = [
     h: "Information we collect",
     p: ["When you register and use our services we collect:"],
     ul: [
-      "Account details: name, email address, phone number, password (stored hashed).",
-      "Membership details: date of birth, gender, address, state and LGA, occupation, next of kin, passport photograph and signature.",
+      "Account details: name, email address, phone number, and your password and 6-digit PINs (the app PIN and the withdrawal PIN). Passwords and PINs are stored hashed, never in readable form.",
+      "Profile picture: the picture you choose from our ready-made pictures or upload yourself. It is shown in the app, including on your lock screen.",
+      "Membership details: date of birth, gender, address, state and LGA, occupation, next of kin, passport photograph and signature. If you start the membership form and stop, we save your progress as a draft so you can continue later. If your application is not accepted, we keep the application and the reason given to you.",
       "Identity verification (KYC): BVN/NIN-related details and a selfie or liveness check, processed by our verification partner Dojah.",
-      "Financial information: savings, top-ups, withdrawals, loan applications, repayments and dividends. Card payments are processed by Paystack; we do not store your card number.",
-      "Device and usage information: push notification token, and security logs such as sign-in times.",
+      "Financial information: savings, top-ups, withdrawals, loan applications, repayments and dividends. Card payments, including the membership fee when it applies, are processed by Paystack; we do not store your card number.",
+      "Device and usage information: a device identifier and device name, the app version and phone type (Android or iOS), your push notification token, and security logs such as sign-in times.",
     ],
   },
   {
@@ -32,6 +33,7 @@ const sections = [
     h: "Who we share it with",
     ul: [
       "Paystack, to process payments.",
+      "GitHub, which hosts the Android app file for download. Visiting the download page does not send us your personal data; we only read GitHub’s public total of how many times the file was downloaded.",
       "Dojah, to verify your identity.",
       "Google Firebase, to deliver push notifications.",
       "Our hosting and database providers, who process data on our behalf.",
@@ -42,7 +44,13 @@ const sections = [
   {
     h: "Camera, microphone and photos",
     p: [
-      "The camera (and, where the verification provider requires it, the microphone) is used only during the identity-verification step. Photos are only read when you choose a picture to upload. We do not access your contacts or location.",
+      "The camera (and, where the verification provider requires it, the microphone) is used only during the identity-verification step. Photos are only read when you choose a picture to upload, such as a profile picture. We do not access your contacts or location.",
+    ],
+  },
+  {
+    h: "Fingerprint and face unlock",
+    p: [
+      "If you turn on fingerprint or face unlock, the check is done by your phone. We never receive, see or store your fingerprint or face data. We only record whether you switched the option on. You can always unlock with your PIN instead.",
     ],
   },
   {
@@ -69,7 +77,7 @@ const sections = [
   },
   {
     h: "Changes",
-    p: ["We may update this policy. The date below shows the latest version. Last updated: Monday, October 23, 2026."],
+    p: ["We may update this policy. The date below shows the latest version. Last updated: Wednesday, December 2, 2026."],
   },
 ];
 

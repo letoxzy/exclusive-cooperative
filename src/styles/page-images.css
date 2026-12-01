@@ -1,8 +1,3 @@
-/* =========================================
-   PICTURES ON THE MENU PAGES
-   Class names are doubled where needed because each page's own stylesheet
-   styles the same headings, and they can load in any order.
-========================================= */
 
 .page-photo {
   margin: 0;

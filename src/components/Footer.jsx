@@ -27,6 +27,7 @@ function Footer() {
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/delete-account">Delete account</Link>
+          <Link to="/download">Download Android app</Link>
           {!isInstalledApp() && (
             <button
               type="button"

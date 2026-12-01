@@ -3,7 +3,9 @@
 //   LATEST_APP_VERSION=1.0.1
 //   LATEST_APP_BUILD_NUMBER=2
 //   ANDROID_APK_URL=https://github.com/OWNER/REPO/releases/download/v1.0.1/exclusive-cooperative.apk
-//   APP_RELEASE_NOTES="Bug fixes and improvements"
+//   APP_RELEASE_NOTES="Bug fixes and improvements"   ("|" starts a new line)
+//   ANDROID_DOWNLOAD_PAGE_URL=https://www.exclusivecooperative.com/download
+//     (optional: "Update now" opens this page. ANDROID_APK_URL stays the APK file.)
 // Critical / mandatory updates:
 //   MIN_APP_VERSION_ANDROID=1.0.1   (older Android builds receive HTTP 426)
 //   FORCE_APP_UPDATE=true           (makes the latest release mandatory when outdated)
@@ -42,6 +44,7 @@ function minVersionFor(platform) {
 function downloadUrlFor(platform) {
   const p = String(platform || "").toLowerCase();
   if (p === "ios") return process.env.IOS_STORE_URL || "";
+  if (process.env.ANDROID_DOWNLOAD_PAGE_URL) return process.env.ANDROID_DOWNLOAD_PAGE_URL;
   return process.env.ANDROID_APK_URL || process.env.ANDROID_STORE_URL || "";
 }
 
@@ -59,8 +62,11 @@ export const appConfigHandler = (req, res) => {
     latestVersion: process.env.LATEST_APP_VERSION || "",
     latestBuildNumber: Math.max(0, parseInt(process.env.LATEST_APP_BUILD_NUMBER || "0", 10) || 0),
     forceUpdate: boolEnv("FORCE_APP_UPDATE"),
-    releaseNotes: process.env.APP_RELEASE_NOTES || "A newer version of Exclusive Cooperative is available.",
+    // "|" becomes a new line, so the app and the website show separate points.
+    releaseNotes: (process.env.APP_RELEASE_NOTES || "A newer version of Exclusive Cooperative is available.").replace(/\s*\|\s*/g, "\n"),
     storeUrl: downloadUrlFor(platform),
+    // The app file itself, used by the website's download page.
+    apkUrl: process.env.ANDROID_APK_URL || "",
   });
 };
 

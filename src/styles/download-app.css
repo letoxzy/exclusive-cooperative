@@ -73,9 +73,109 @@
   box-shadow: 0 10px 24px rgba(7, 92, 59, 0.16);
 }
 
-.download-primary-button:disabled {
-  opacity: 0.78;
-  cursor: not-allowed;
+a.download-primary-button:hover {
+  filter: brightness(1.1);
+}
+
+button.download-primary-button {
+  cursor: pointer;
+}
+
+.download-primary-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.download-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.download-brand img {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  box-shadow: 0 8px 22px rgba(16, 45, 35, 0.14);
+}
+
+.download-brand strong,
+.download-brand span {
+  display: block;
+}
+
+.download-brand strong {
+  color: #102d23;
+  font-size: 18px;
+}
+
+.download-brand span {
+  margin-top: 4px;
+  color: #52625b;
+  font-size: 13px;
+}
+
+.download-notice {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e5ebe6;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.download-notice p {
+  margin-top: 8px;
+  color: #52625b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.download-notice .download-primary-button {
+  margin-top: 16px;
+}
+
+.download-warning {
+  max-width: 600px;
+  margin-top: 22px;
+  padding: 13px 15px;
+  border: 1px solid #ecd9a0;
+  border-radius: 10px;
+  background: #fdf6e1;
+  color: #5c4810;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.download-whats-new {
+  max-width: 1072px;
+  margin: 48px auto 0;
+  padding: 25px;
+  border: 1px solid #e5ebe6;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.download-whats-new h2 {
+  color: #17392c;
+  font-size: 18px;
+}
+
+.download-whats-new ul {
+  margin-top: 10px;
+  padding-left: 20px;
+  list-style: disc;
+  color: #52625b;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.download-update-tip {
+  margin-top: 20px;
+  color: #52625b;
+  font-size: 14px;
+  line-height: 1.75;
 }
 
 .download-version-note {
@@ -103,13 +203,8 @@
 .download-app-mark {
   width: 52px;
   height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  background: #075c3b;
-  color: white;
-  font-size: 25px;
-  font-weight: 800;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(16, 45, 35, 0.12);
 }
 
 .download-phone-top strong,
@@ -291,6 +386,15 @@
 
   .download-steps {
     grid-template-columns: 1fr;
+  }
+
+  .download-whats-new {
+    margin: 36px 20px 0;
+    padding: 20px;
+  }
+
+  .download-primary-button {
+    width: 100%;
   }
 
   .download-safety {

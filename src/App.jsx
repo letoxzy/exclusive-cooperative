@@ -35,6 +35,7 @@ const FullLoanApplication = lazy(() => import("./pages/FullLoanApplication"));
 const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const DownloadApp = lazy(() => import("./pages/DownloadApp"));
 
 function App() {
   const location = useLocation();
@@ -106,6 +107,8 @@ function App() {
             />
 
             <Route path="/contact" element={<Contact />} />
+
+            <Route path="/download" element={<DownloadApp />} />
 
             <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/privacy" element={<Privacy />} />

@@ -124,7 +124,9 @@ function InstallPrompt() {
   };
 
   // Staff work on the admin page in a browser, so no offer there.
-  const show = requested || (visible && mode);
+  // On the download page it opens only when asked, so two "apps" are not offered at once.
+  const onDownloadPage = location.pathname === "/download";
+  const show = requested || (visible && mode && !onDownloadPage);
   if (!show || location.pathname.startsWith("/admin")) return null;
 
   // What this browser can actually do.

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import useAdminSidebar from "../hooks/useAdminSidebar";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import { getPasswordChecks, isStrongPassword } from "../utils/passwordPolicy";
@@ -49,6 +50,7 @@ function AdminDashboard() {
   // Each office lands on its own first tab (only the Full Administrator and
   // Supervisor have Overview).
   const [activeSection, setActiveSection] = useState(() => landingSection(user));
+  const sidebar = useAdminSidebar();
 
   const [requests, setRequests] = useState([]);
   const [members, setMembers] = useState([]);
@@ -3824,16 +3826,51 @@ function AdminDashboard() {
   return (
     <div className="admin-layout">
       <AdminSidebar
+        open={sidebar.open}
         activeSection={activeSection}
-        onNavigate={setActiveSection}
+        onNavigate={(id) => {
+          setActiveSection(id);
+          sidebar.closeIfOverlay();
+        }}
         onLogout={logout}
       />
 
+      {sidebar.overlay && sidebar.open && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={sidebar.close}
+          aria-hidden="true"
+        />
+      )}
+
       <main className="admin-main">
         <header className="admin-topbar">
-          <div>
-            <p className="admin-topbar-label">Exclusive Cooperative</p>
-            <h2>Administration</h2>
+          <div className="admin-topbar-title">
+            <button
+              type="button"
+              className="admin-sidebar-toggle"
+              onClick={sidebar.toggle}
+              aria-label={sidebar.open ? "Close menu" : "Open menu"}
+              aria-expanded={sidebar.open}
+              aria-controls="admin-sidebar"
+              title={sidebar.open ? "Close menu" : "Open menu"}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="15" rx="3" stroke="currentColor" strokeWidth="1.8" />
+                <path
+                  d="M9.5 4.5v15"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                />
+                {sidebar.open && (
+                  <rect x="3.9" y="5.4" width="5.2" height="13.2" rx="2" fill="currentColor" opacity="0.28" />
+                )}
+              </svg>
+            </button>
+            <div>
+              <p className="admin-topbar-label">Exclusive Cooperative</p>
+              <h2>Administration</h2>
+            </div>
           </div>
 
           <div className="admin-topbar-actions">

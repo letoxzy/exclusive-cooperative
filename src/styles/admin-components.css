@@ -139,41 +139,94 @@
   color: #a12828;
 }
 
-/* Mobile */
+/* Open / close (hide completely) */
+
+.admin-sidebar {
+  transition: margin-left 0.25s ease, visibility 0s linear 0s;
+}
+
+.admin-sidebar.is-closed {
+  margin-left: -255px;
+  visibility: hidden;
+  transition: margin-left 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+}
+
+.admin-topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.admin-sidebar-toggle {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.admin-sidebar-toggle:hover {
+  background: var(--light);
+}
+
+.admin-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Small screens: the menu slides over the page instead of pushing it. */
 
 @media (max-width: 900px) {
-  .admin-sidebar {
-    width: 76px;
-    min-width: 76px;
-    padding: 20px 10px;
+  .admin-sidebar,
+  .admin-sidebar.is-closed {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    margin-left: 0;
+    z-index: 1100;
+    width: 270px;
+    min-width: 270px;
+    overflow-y: auto;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, visibility 0s linear 0s;
   }
 
-  .admin-brand {
-    justify-content: center;
-    padding: 4px 0 24px;
+  .admin-sidebar.is-closed {
+    transform: translateX(-105%);
+    visibility: hidden;
+    box-shadow: none;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
 
-  .admin-brand img {
-    width: 40px;
-    height: 40px;
-  }
-
-  .admin-brand-text,
-  .admin-nav-label,
-  .admin-nav-item span {
-    display: none;
-  }
-
-  .admin-nav-item {
-    justify-content: center;
-    padding: 13px 8px;
-  }
-
-  .admin-nav-icon {
-    width: 18px;
-    font-size: 17px;
+  .admin-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: rgba(0, 0, 0, 0.4);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar.is-closed {
+    transition: none;
+  }
+}
+
 /* =========================
    Loan type badges + full application details (Loans tab)
 ========================= */

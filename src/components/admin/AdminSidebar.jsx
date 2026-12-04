@@ -134,7 +134,7 @@ const menuItems = [
   },
 ];
 
-function AdminSidebar({ activeSection, onNavigate, onLogout }) {
+function AdminSidebar({ open = true, activeSection, onNavigate, onLogout }) {
   const { user } = useAuth();
   // Each office only sees the tabs its role may use.
   const itemsById = Object.fromEntries(menuItems.map((item) => [item.id, item]));
@@ -143,7 +143,11 @@ function AdminSidebar({ activeSection, onNavigate, onLogout }) {
     .filter(Boolean);
 
   return (
-    <aside className="admin-sidebar">
+    <aside
+      id="admin-sidebar"
+      className={`admin-sidebar ${open ? "" : "is-closed"}`}
+      aria-hidden={!open}
+    >
       <div className="admin-brand">
         <img src={logo} alt="Exclusive Cooperative" />
         <div className="admin-brand-text">

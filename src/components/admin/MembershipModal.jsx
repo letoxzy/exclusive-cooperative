@@ -1,6 +1,23 @@
 import { useState, useEffect } from "react";
 import { useFlash } from "../../context/ToastContext.jsx";
+import "../../styles/member-panel.css";
 import { formatReapplyDate, reapplyState } from "../../utils/membershipStatus";
+
+const STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+const OPTIONS = {
+  gender: ["Male", "Female"],
+  maritalStatus: ["Single", "Married", "Other"],
+  employmentStatus: ["Employed", "Self-Employed / Business Owner", "Other"],
+  stateOfOrigin: STATES,
+  frequency: ["Daily", "Weekly", "Monthly"],
+  voluntarySavings: ["Yes", "No", "Maybe"],
+  referralSource: ["Family/Relative", "Friend/Colleague", "Cooperative Member", "Instagram", "TikTok", "Facebook", "Other"],
+  membershipCategory: ["Ordinary Member", "Associate Member", "Corporate/Institutional Member"],
+  membershipType: ["interest-bearing", "interest-free"],
+  kinRelationship: ["Father", "Mother", "Friend", "Other"],
+  beneficiaryRelationship: ["Father", "Mother", "Sibling", "Son", "Daughter", "Other Relative"],
+};
+const OPTION_LABELS = { "interest-bearing": "Interest-Bearing", "interest-free": "Interest-Free" };
 
 const FIELD_GROUPS = [
   {
@@ -30,7 +47,7 @@ const FIELD_GROUPS = [
       ["proposedAmount", "Proposed Monthly Amount", "number"],
       ["startDate", "Expected Start Date", "date"],
       ["membershipCategory", "Membership Category"],
-      ["membershipType", "Membership Type (interest-bearing/interest-free)"],
+      ["membershipType", "Membership Type"],
     ],
   },
   {
@@ -103,8 +120,9 @@ function MembershipModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <>
+      <div className="mp-backdrop" onClick={saving ? undefined : onClose} />
+      <div className="mp-panel mp-app-panel" role="dialog" aria-label="Membership application">
         <div className="modal-header">
           <div>
             <p className="eyebrow">
@@ -202,7 +220,17 @@ function MembershipModal({
                   <div key={key} className="modal-field">
                     <span className="modal-field-label">{label}</span>
                     {editing ? (
-                      type === "textarea" ? (
+                      OPTIONS[key] ? (
+                        <select value={form[key] || ""} onChange={update(key)}>
+                          <option value="">Not set</option>
+                          {form[key] && !OPTIONS[key].includes(form[key]) && (
+                            <option value={form[key]}>{form[key]}</option>
+                          )}
+                          {OPTIONS[key].map((o) => (
+                            <option key={o} value={o}>{OPTION_LABELS[o] || o}</option>
+                          ))}
+                        </select>
+                      ) : type === "textarea" ? (
                         <textarea
                           rows={2}
                           value={form[key] || ""}
@@ -217,7 +245,7 @@ function MembershipModal({
                       )
                     ) : (
                       <span className="modal-field-value">
-                        {application[key] || <em className="muted">—</em>}
+                        {OPTION_LABELS[application[key]] || application[key] || <em className="muted">—</em>}
                       </span>
                     )}
                   </div>
@@ -284,7 +312,7 @@ function MembershipModal({
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -22,6 +22,7 @@ import { reapplyState } from "../utils/membershipStatus";
 import { canOpenSection, hasPermission, landingSection } from "../utils/adminAccess";
 import AddExistingMemberModal from "../components/admin/AddExistingMemberModal";
 import MemberPanel from "../components/admin/MemberPanel";
+import TransactionPanel from "../components/admin/TransactionPanel";
 import AdminNotifications from "../components/admin/AdminNotifications";
 import AdminActionModal from "../components/admin/AdminActionModal";
 import AdminNoticeModal from "../components/admin/AdminNoticeModal";
@@ -114,6 +115,7 @@ function AdminDashboard() {
   // Admin list search + filters
   const [memberSearch, setMemberSearch] = useState("");
   const [panelMember, setPanelMember] = useState(null);
+  const [panelTransaction, setPanelTransaction] = useState(null);
   const [memberFilter, setMemberFilter] = useState("all");
   const [applicationSearch, setApplicationSearch] = useState("");
   const [applicationFilter, setApplicationFilter] = useState("all");
@@ -3117,6 +3119,7 @@ function AdminDashboard() {
     const transactions = [
       ...requests.map((item) => ({
         id: `s-${item._id}`,
+        raw: item,
         date: item.createdAt,
         member: item.user?.fullName || "—",
         type: "Savings",
@@ -3127,6 +3130,7 @@ function AdminDashboard() {
       })),
       ...loanRepayments.map((item) => ({
         id: `r-${item._id}`,
+        raw: item,
         date: item.createdAt,
         member: item.user?.fullName || "—",
         type: "Loan Repayment",
@@ -3142,6 +3146,7 @@ function AdminDashboard() {
         .filter((item) => Boolean(item.disbursedDate))
         .map((item) => ({
           id: `l-${item._id}`,
+        raw: item,
           date: item.disbursedDate || item.applicationDate || item.createdAt,
           member: item.user?.fullName || "—",
           type: "Loan Disbursement",
@@ -3229,7 +3234,13 @@ function AdminDashboard() {
                 </thead>
                 <tbody>
                   {transactions.map((transaction) => (
-                    <tr key={transaction.id}>
+                    <tr
+                      key={transaction.id}
+                      className={`member-row${panelTransaction?.id === transaction.id ? " is-selected" : ""}`}
+                      tabIndex={0}
+                      onClick={() => setPanelTransaction(transaction)}
+                      onKeyDown={(e) => e.key === "Enter" && setPanelTransaction(transaction)}
+                    >
                       <td>
                         {transaction.date
                           ? new Date(transaction.date).toLocaleDateString()
@@ -3964,6 +3975,22 @@ function AdminDashboard() {
         }
         onClose={() => setUssdCodeNotice(null)}
       />
+
+      {panelTransaction && (
+        <TransactionPanel
+          transaction={panelTransaction}
+          onClose={() => setPanelTransaction(null)}
+          onOpenMember={
+            members.find((m) => String(m._id) === String(panelTransaction.raw?.user?._id || panelTransaction.raw?.user))
+              ? () => {
+                  const m = members.find((x) => String(x._id) === String(panelTransaction.raw?.user?._id || panelTransaction.raw?.user));
+                  setPanelTransaction(null);
+                  setPanelMember(m);
+                }
+              : null
+          }
+        />
+      )}
 
       {panelMember && (
         <MemberPanel

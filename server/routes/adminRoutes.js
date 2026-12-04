@@ -441,6 +441,152 @@ router.get("/users", requirePermission("members.view"), async (req, res) => {
 
 /*
   ============================
+  MEMBER PROFILE (side panel): view and edit everything
+  ============================
+*/
+
+const PROFILE_TEXT_FIELDS = [
+  "fullName", "gender", "phone", "email", "employmentStatus", "employmentOther",
+  "lga", "dob", "maritalStatus", "whatsapp", "occupation", "stateOfOrigin", "address",
+  "frequency", "voluntarySavings", "referralSource", "startDate", "membershipCategory",
+  "kinName", "kinPhone", "kinAddress", "kinRelationship", "kinAltPhone", "kinEmail",
+  "beneficiaryName", "beneficiaryPhone", "beneficiaryAddress", "beneficiaryRelationship",
+  "declarationName", "declarationDate", "declarationPhone",
+];
+const PROFILE_CHOICES = {
+  gender: ["Male", "Female"],
+  maritalStatus: ["Single", "Married", "Other"],
+  frequency: ["Daily", "Weekly", "Monthly"],
+  voluntarySavings: ["Yes", "No", "Maybe"],
+  membershipType: ["interest-bearing", "interest-free"],
+  membershipCategory: ["Ordinary Member", "Associate Member", "Corporate/Institutional Member"],
+  employmentStatus: ["Employed", "Self-Employed / Business Owner", "Other"],
+  referralSource: ["Family/Relative", "Friend/Colleague", "Cooperative Member", "Instagram", "TikTok", "Facebook", "Other"],
+  kinRelationship: ["Father", "Mother", "Friend", "Other"],
+  beneficiaryRelationship: ["Father", "Mother", "Sibling", "Son", "Daughter", "Other Relative"],
+};
+
+async function memberRecordFor(userId) {
+  const user = await User.findById(userId).select("-appPinHash -withdrawalPinHash -password").lean();
+  if (!user) return {};
+  const memberships = await Membership.find({ user: userId }).sort("-createdAt").lean();
+  const membership = memberships.find((m) => m.status === "approved") || memberships[0] || null;
+  return { user, membership };
+}
+
+// GET /api/admin/members/:id/profile
+router.get("/members/:id/profile", requirePermission("members.view"), async (req, res) => {
+  try {
+    const { user, membership } = await memberRecordFor(req.params.id);
+    if (!user || user.role === "admin") return res.status(404).json({ message: "Member not found." });
+    res.json({ user, membership });
+  } catch (err) {
+    console.error("Member profile error:", err);
+    res.status(500).json({ message: "Failed to load the member." });
+  }
+});
+
+// PATCH /api/admin/members/:id/profile  (multipart: "data" = JSON of changed fields, "photo" = image)
+router.patch(
+  "/members/:id/profile",
+  requirePermission("members.manage"),
+  upload.single("photo"),
+  async (req, res) => {
+    try {
+      let changes = {};
+      try { changes = JSON.parse(req.body?.data || "{}"); } catch { return res.status(400).json({ message: "Invalid data." }); }
+
+      const user = await User.findById(req.params.id);
+      if (!user || user.role === "admin") return res.status(404).json({ message: "Member not found." });
+
+      const memberships = await Membership.find({ user: user._id }).sort("-createdAt");
+      const membership = memberships.find((m) => m.status === "approved") || memberships[0] || null;
+
+      const next = {};
+      for (const key of [...PROFILE_TEXT_FIELDS, "membershipType"]) {
+        if (changes[key] === undefined) continue;
+        const value = String(changes[key] ?? "").trim();
+        if (PROFILE_CHOICES[key] && value && !PROFILE_CHOICES[key].includes(value)) {
+          return res.status(400).json({ message: `"${value}" is not a valid choice for ${key}.` });
+        }
+        next[key] = value;
+      }
+      if (changes.proposedAmount !== undefined) {
+        const amount = Number(changes.proposedAmount);
+        if (!Number.isFinite(amount) || amount < 0) return res.status(400).json({ message: "Proposed amount must be a number." });
+        next.proposedAmount = amount;
+      }
+      if (next.membershipType === "") delete next.membershipType;
+
+      if ("fullName" in next && !next.fullName) return res.status(400).json({ message: "Full name cannot be empty." });
+      if ("email" in next) {
+        next.email = next.email.toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(next.email)) return res.status(400).json({ message: "Enter a valid email address." });
+        const clash = await User.findOne({ email: next.email, _id: { $ne: user._id } }).select("_id");
+        if (clash) return res.status(409).json({ message: "Another account already uses that email." });
+      }
+      if ("phone" in next && next.phone) {
+        const normal = normalizeNgPhone(next.phone);
+        if (!normal) return res.status(400).json({ message: "Enter a valid Nigerian phone number." });
+        const clash = await User.findOne({ phone: { $in: [next.phone, normal] }, _id: { $ne: user._id } }).select("_id");
+        if (clash) return res.status(409).json({ message: "Another account already uses that phone number." });
+      }
+      if ("dob" in next && next.dob && Number.isNaN(new Date(next.dob).getTime())) {
+        return res.status(400).json({ message: "Enter a valid date of birth." });
+      }
+
+      let photoUrl = null;
+      if (req.file) {
+        const result = await uploadBufferToCloudinary(req.file.buffer, { folder: "exclusive-cooperative/membership" });
+        photoUrl = result?.secure_url || null;
+        if (!photoUrl) return res.status(502).json({ message: "The photo could not be uploaded. Try again." });
+      }
+
+      // Snapshot what changes, for the audit trail.
+      const before = {};
+      const after = {};
+      const note = (key, oldValue, newValue) => {
+        if (String(oldValue ?? "") !== String(newValue ?? "")) { before[key] = oldValue ?? ""; after[key] = newValue ?? ""; }
+      };
+      for (const [key, value] of Object.entries(next)) {
+        const source = key === "membershipType" ? (membership?.membershipType || user.membershipType) : membership?.[key];
+        note(key, key === "fullName" || key === "email" || key === "phone" ? (membership?.[key] ?? user[key]) : source, value);
+      }
+      if (photoUrl) note("photo", "(previous photo)", "(new photo)");
+
+      // Membership document
+      if (membership) {
+        for (const [key, value] of Object.entries(next)) membership.set(key, value);
+        if (photoUrl) membership.passportPhotoUrl = photoUrl;
+        await membership.save();
+      }
+
+      // Login account
+      if ("fullName" in next) user.fullName = next.fullName;
+      if ("email" in next) user.email = next.email;
+      if ("phone" in next) user.phone = next.phone ? normalizeNgPhone(next.phone) : undefined;
+      if ("dob" in next) user.dateOfBirth = next.dob ? new Date(next.dob) : undefined;
+      if ("frequency" in next && PROFILE_CHOICES.frequency.includes(next.frequency)) user.contributionFrequency = next.frequency;
+      if ("membershipType" in next) user.membershipType = next.membershipType;
+      if (photoUrl) user.avatarUrl = photoUrl;
+      await user.save();
+
+      if (Object.keys(after).length) {
+        await audit(req, "member.profile.update", "User", user._id, { member: user.fullName, before, after });
+      }
+
+      const fresh = await memberRecordFor(user._id);
+      res.json({ message: "Member updated.", ...fresh, changed: Object.keys(after) });
+    } catch (err) {
+      if (err?.code === 11000) return res.status(409).json({ message: "That email or phone is already in use." });
+      console.error("Member profile update error:", err);
+      res.status(500).json({ message: "Failed to update the member." });
+    }
+  }
+);
+
+/*
+  ============================
   BLOCK / UNBLOCK MEMBER ACCOUNT
   ============================
 */

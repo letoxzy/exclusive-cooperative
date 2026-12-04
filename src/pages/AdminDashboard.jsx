@@ -21,6 +21,7 @@ import RejectApplicationModal from "../components/admin/RejectApplicationModal";
 import { reapplyState } from "../utils/membershipStatus";
 import { canOpenSection, hasPermission, landingSection } from "../utils/adminAccess";
 import AddExistingMemberModal from "../components/admin/AddExistingMemberModal";
+import MemberPanel from "../components/admin/MemberPanel";
 import AdminNotifications from "../components/admin/AdminNotifications";
 import AdminActionModal from "../components/admin/AdminActionModal";
 import AdminNoticeModal from "../components/admin/AdminNoticeModal";
@@ -112,6 +113,7 @@ function AdminDashboard() {
 
   // Admin list search + filters
   const [memberSearch, setMemberSearch] = useState("");
+  const [panelMember, setPanelMember] = useState(null);
   const [memberFilter, setMemberFilter] = useState("all");
   const [applicationSearch, setApplicationSearch] = useState("");
   const [applicationFilter, setApplicationFilter] = useState("all");
@@ -2373,8 +2375,19 @@ function AdminDashboard() {
 
                 <tbody>
                   {filteredMembers.map((m) => (
-                    <tr key={m._id}>
-                      <td>{m.fullName}</td>
+                    <tr
+                      key={m._id}
+                      className={`member-row${panelMember?._id === m._id ? " is-selected" : ""}`}
+                      onClick={(e) => {
+                        if (e.target.closest("button, a, input, select")) return;
+                        setPanelMember(m);
+                      }}
+                    >
+                      <td>
+                        <button type="button" className="member-name-link" onClick={() => setPanelMember(m)}>
+                          {m.fullName}
+                        </button>
+                      </td>
                       <td>{m.email}</td>
 
                       <td>
@@ -3951,6 +3964,23 @@ function AdminDashboard() {
         }
         onClose={() => setUssdCodeNotice(null)}
       />
+
+      {panelMember && (
+        <MemberPanel
+          member={panelMember}
+          canEdit={can("members.manage")}
+          onClose={() => setPanelMember(null)}
+          onSaved={(u) =>
+            setMembers((list) =>
+              list.map((x) =>
+                x._id === u._id
+                  ? { ...x, fullName: u.fullName, email: u.email, phone: u.phone || x.phone, membershipType: u.membershipType, contributionFrequency: u.contributionFrequency, avatarUrl: u.avatarUrl }
+                  : x
+              )
+            )
+          }
+        />
+      )}
 
       <AddExistingMemberModal
         open={showAddExistingMember}

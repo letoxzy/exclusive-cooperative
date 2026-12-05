@@ -701,7 +701,7 @@ function Withdrawals() {
                     {data.fullWithdrawalExpiresAt
                       ? new Date(data.fullWithdrawalExpiresAt).toLocaleDateString()
                       : "the approval expires"}
-                    . The monthly 40% limit does not apply.
+                    . The monthly {data.withdrawalPercentage}% limit does not apply.
                   </p>
                 </div>
               </div>

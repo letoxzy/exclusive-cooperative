@@ -3,6 +3,7 @@ import Withdrawal from "../models/Withdrawal.js";
 import { callInternal } from "./internalApi.js";
 import { createTtlCache } from "./ttlCache.js";
 import { sendSms, normalizeNgPhone } from "../sms.js";
+import { getWithdrawalSettings } from "./withdrawalSettings.js";
 
 /**
  * Withdrawals over USSD.
@@ -34,7 +35,7 @@ const requireNameMatch = () =>
   String(process.env.USSD_WITHDRAW_REQUIRE_NAME_MATCH ?? "true").toLowerCase() !== "false";
 
 const DEFAULT_DAILY_LIMIT = 100000;
-const dailyLimit = () => {
+const envDailyLimit = () => {
   // A variable that exists but is blank (easy to leave behind on a hosting
   // dashboard) uses the default; it must NOT silently switch the cap off.
   // Set it to 0 to turn the cap off on purpose.
@@ -43,6 +44,13 @@ const dailyLimit = () => {
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0) return DEFAULT_DAILY_LIMIT; // unreadable value -> stay safe
   return n; // 0 = no extra cap
+};
+
+// The office can set the cap from the admin dashboard. When it has not, the
+// server setting / built-in default above still applies.
+const dailyLimit = async () => {
+  const { ussdDailyLimit } = await getWithdrawalSettings();
+  return ussdDailyLimit === null ? envDailyLimit() : ussdDailyLimit;
 };
 
 const naira = (n) => `NGN ${Number(n || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
@@ -250,7 +258,7 @@ export async function runWithdrawal(inputs, ctx) {
   const amount = Number(amountInput);
   if (amount > source.max) return end(`The most you can withdraw now is ${naira(source.max)}.`);
 
-  const cap = dailyLimit();
+  const cap = await dailyLimit();
   if (cap) {
     const remaining = Math.max(0, cap - (await withdrawnLast24h(userId)));
     if (amount > remaining) {

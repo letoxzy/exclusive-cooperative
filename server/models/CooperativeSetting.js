@@ -13,6 +13,12 @@ const cooperativeSettingSchema = new mongoose.Schema(
     membershipFeeAmount: { type: Number, default: 0, min: 0 },
     membershipFeeUpdatedAt: { type: Date, default: null },
     membershipFeeUpdatedByName: { type: String, default: "", trim: true },
+    // Withdrawal limits the office can raise or lower (see utils/withdrawalSettings.js).
+    withdrawablePercentage: { type: Number, default: 40, min: 1, max: 100 },
+    // null = not set by the office (falls back to the server setting / default).
+    ussdDailyLimit: { type: Number, default: null, min: 0 },
+    withdrawalLimitsUpdatedAt: { type: Date, default: null },
+    withdrawalLimitsUpdatedByName: { type: String, default: "", trim: true },
     repaymentAccountName: {
       type: String,
       default: "Exclusive Cooperative Multipurpose Society Limited",

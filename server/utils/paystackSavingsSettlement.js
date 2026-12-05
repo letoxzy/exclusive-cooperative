@@ -2,6 +2,7 @@ import User from "../models/User.js";
 import SavingsTransaction from "../models/SavingsTransaction.js";
 import { createNotificationAndPush } from "./createNotification.js";
 import { runAtomic } from "./atomic.js";
+import { getWithdrawalSettings } from "./withdrawalSettings.js";
 import { postSavingsDeposit } from "../services/ledger.js";
 import {
   LOCKED_SAVINGS_PERCENTAGE,
@@ -29,8 +30,9 @@ import {
  * @param {string} params.reference - The Paystack transaction reference.
  */
 export async function creditPaystackSavingsPayment({ userId, amount, reference }) {
-  const lockedAmount = Math.round(amount * LOCKED_SAVINGS_PERCENTAGE * 100) / 100;
-  const withdrawalAmount = Math.round(amount * WITHDRAWABLE_PERCENTAGE * 100) / 100;
+  const limits = await getWithdrawalSettings();
+  const lockedAmount = Math.round(amount * limits.lockedFraction * 100) / 100;
+  const withdrawalAmount = Math.round(amount * limits.fraction * 100) / 100;
 
   const alreadyProcessed = async () => {
     const existing = await SavingsTransaction.findOne({ reference });

@@ -32,6 +32,7 @@ import StatisticsPanel from "../components/admin/StatisticsPanel";
 import ServiceControlsPanel from "../components/admin/ServiceControlsPanel";
 import MembershipFeePanel from "../components/admin/MembershipFeePanel";
 import ManualContributionsPanel from "../components/admin/ManualContributionsPanel";
+import WithdrawalLimitsPanel from "../components/admin/WithdrawalLimitsPanel";
 import AuditLogPanel from "../components/admin/AuditLogPanel";
 import DeletionRequestsPanel from "../components/admin/DeletionRequestsPanel";
 import ReconciliationPanel from "../components/admin/ReconciliationPanel";
@@ -3815,6 +3816,7 @@ function AdminDashboard() {
           <>
             <ServiceControlsPanel token={user.token} />
             {can("membership.fee") && <MembershipFeePanel token={user.token} />}
+            {can("settings.manage") && <WithdrawalLimitsPanel token={user.token} />}
           </>
         );
 

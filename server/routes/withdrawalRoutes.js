@@ -15,6 +15,7 @@ import { settleWithdrawal } from "../utils/withdrawalSettlement.js";
 import { activeFullWithdrawalGrant, savingsOwed } from "../utils/fullWithdrawalGrant.js";
 import { createNotificationAndPush } from "../utils/createNotification.js";
 import { namesMatch } from "../services/dojahService.js";
+import { getWithdrawalSettings } from "../utils/withdrawalSettings.js";
 
 
 const router = express.Router();
@@ -63,6 +64,8 @@ const ACCOUNT_NAME_MISMATCH_MESSAGE =
 // Only 40% of the current month's approved contributions is eligible for
 // that month's single savings withdrawal. The 60% portion is not exposed
 // as a separate "locked balance" to members.
+// Default only. The live value is read per request from the office's setting
+// (see getWithdrawalSettings) and shadows this inside the handlers below.
 const WITHDRAWAL_PERCENTAGE = 0.40;
 const ADMINISTRATIVE_FEE = 0;
 
@@ -317,6 +320,7 @@ router.get(
   requireApprovedMember,
   async (req, res) => {
     try {
+      const { fraction: WITHDRAWAL_PERCENTAGE } = await getWithdrawalSettings();
       const withdrawals = await Withdrawal.find({
         user: req.user._id,
       }).sort("-createdAt");
@@ -398,7 +402,7 @@ router.get(
         savingsBalance: savings,
         // What the member has now: total contributed minus withdrawals already paid.
         currentBalance: await savingsOwed(req.user),
-        withdrawalPercentage: WITHDRAWAL_PERCENTAGE * 100,
+        withdrawalPercentage: Math.round(WITHDRAWAL_PERCENTAGE * 1000) / 10,
         administrativeFee: ADMINISTRATIVE_FEE,
         currentMonthContribution,
         currentMonthWithdrawalLimit,
@@ -496,6 +500,7 @@ router.post(
   idempotent("withdrawals:create"),
   async (req, res) => {
     try {
+      const { fraction: WITHDRAWAL_PERCENTAGE } = await getWithdrawalSettings();
       const source = String(req.body.source || "savings").trim().toLowerCase();
       const amount = Number(req.body.amount);
       const pin = String(req.body.pin || "");
@@ -835,7 +840,7 @@ router.post(
           withdrawal,
           source,
           savingsBalance: Number(finalUser?.savingsBalance || 0),
-          withdrawalPercentage: WITHDRAWAL_PERCENTAGE * 100,
+          withdrawalPercentage: Math.round(WITHDRAWAL_PERCENTAGE * 1000) / 10,
           administrativeFee: 0,
           availableAmount:
             source === "savings"

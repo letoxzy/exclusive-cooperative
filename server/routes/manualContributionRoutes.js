@@ -9,6 +9,7 @@ import { protect } from "../middleware/authMiddleware.js";
 import { adminOnly } from "../middleware/adminMiddleware.js";
 import { requirePermission } from "../middleware/adminPermission.js";
 import { audit } from "../utils/audit.js";
+import { getWithdrawalSettings } from "../utils/withdrawalSettings.js";
 import { runAtomic } from "../utils/atomic.js";
 import { postSavingsDeposit, reverseEntry, ledgerEnabled } from "../services/ledger.js";
 import {
@@ -200,7 +201,8 @@ const summarize = (results) => {
 /* -------------------------------- recording ------------------------------ */
 
 async function recordOne({ member, amount, dateKey, note, key, batchId, admin }) {
-  const { lockedAmount, withdrawalAmount } = splitContribution(amount);
+  const limits = await getWithdrawalSettings();
+  const { lockedAmount, withdrawalAmount } = splitContribution(amount, limits.fraction);
   const frequency = await getMemberContributionFrequency(member);
   const when = lagosNoon(dateKey);
   const contributionPeriod = getContributionWindow(frequency, when).periodKey;
@@ -261,9 +263,10 @@ async function notifyMember(memberId, entries, savingsBalance) {
         ? `The cooperative office recorded your contribution of ${naira(total)} dated ${prettyDate(entries[0].dateKey)}.`
         : `The cooperative office recorded ${entries.length} of your contributions, totalling ${naira(total)}.`;
     const balance = savingsBalance != null ? ` Your savings balance is now ${naira(savingsBalance)}.` : "";
+    const limits = await getWithdrawalSettings();
     const withdraw =
       thisMonth > 0
-        ? ` You can withdraw up to ${naira(thisMonth * 0.4)} (40%) of this month's contributions.`
+        ? ` You can withdraw up to ${naira(thisMonth * limits.fraction)} (${limits.percent}%) of this month's contributions.`
         : "";
 
     await createNotificationAndPush({
@@ -563,7 +566,8 @@ router.post("/:id/reverse", requirePermission("manualsavings.reverse"), async (r
         ).select("amount");
         const alreadyWithdrawn = withdrawals.reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
-        const allowanceAfter = Math.max(0, monthTotal - amount) * WITHDRAWABLE_PERCENTAGE;
+        const limits = await getWithdrawalSettings();
+        const allowanceAfter = Math.max(0, monthTotal - amount) * limits.fraction;
         if (alreadyWithdrawn > 0 && alreadyWithdrawn > allowanceAfter + 0.005) {
           throw Object.assign(new Error("OVERDRAWN"), { code: "OVERDRAWN", alreadyWithdrawn });
         }

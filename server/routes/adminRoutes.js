@@ -40,6 +40,14 @@ import { memberDeletionBlockers, deleteMemberAccount } from "../utils/memberDele
 import AccountDeletionRequest from "../models/AccountDeletionRequest.js";
 import { applyPaymentToLoan } from "../utils/loanRepaymentSettlement.js";
 import { audit } from "../utils/audit.js";
+import {
+  getWithdrawalSettings,
+  clearWithdrawalSettingsCache,
+  DEFAULT_WITHDRAWABLE_PERCENT,
+  MIN_WITHDRAWABLE_PERCENT,
+  MAX_WITHDRAWABLE_PERCENT,
+  MAX_USSD_DAILY_LIMIT,
+} from "../utils/withdrawalSettings.js";
 import ServiceControl from "../models/ServiceControl.js";
 import {
   getAllServiceStates,
@@ -186,6 +194,127 @@ router.put("/cooperative-settings", requirePermission("settings.manage"), async 
     res.status(500).json({
       message: "Failed to save cooperative settings.",
     });
+  }
+});
+
+/*
+  ============================
+  WITHDRAWAL LIMITS
+  ============================
+  The monthly withdrawal limit (a % of this month's contributions) and the
+  USSD daily cap. Raising or lowering them takes effect for every member
+  straight away, so each change is logged with the old and new value.
+*/
+
+function withdrawalLimitsView(limits) {
+  return {
+    percent: limits.percent,
+    defaultPercent: DEFAULT_WITHDRAWABLE_PERCENT,
+    minPercent: MIN_WITHDRAWABLE_PERCENT,
+    maxPercent: MAX_WITHDRAWABLE_PERCENT,
+    // null = the office has not set one (the server setting / default applies)
+    ussdDailyLimit: limits.ussdDailyLimit,
+    maxUssdDailyLimit: MAX_USSD_DAILY_LIMIT,
+    updatedAt: limits.updatedAt,
+    updatedByName: limits.updatedByName,
+  };
+}
+
+// GET /api/admin/withdrawal-limits
+router.get(
+  "/withdrawal-limits",
+  requirePermission(
+    "settings.manage",
+    "services.view",
+    "services.manage",
+    "withdrawals.view",
+    "manualsavings.view",
+    "manualsavings.record",
+  ),
+  async (req, res) => {
+    try {
+      res.json(withdrawalLimitsView(await getWithdrawalSettings({ fresh: true })));
+    } catch (err) {
+      console.error("Load withdrawal limits error:", err);
+      res.status(500).json({ message: "Failed to load the withdrawal limits." });
+    }
+  }
+);
+
+// PATCH /api/admin/withdrawal-limits
+//   { percent?: number, ussdDailyLimit?: number | null }
+//   ussdDailyLimit: null = go back to the server default, 0 = no daily cap
+router.patch("/withdrawal-limits", requirePermission("settings.manage"), async (req, res) => {
+  try {
+    const body = req.body || {};
+    const hasPercent = body.percent !== undefined;
+    const hasDaily = body.ussdDailyLimit !== undefined;
+
+    if (!hasPercent && !hasDaily) {
+      return res.status(400).json({ message: "Nothing to update." });
+    }
+
+    const before = await getWithdrawalSettings({ fresh: true });
+    const $set = {};
+    const from = {};
+    const to = {};
+
+    if (hasPercent) {
+      const percent = Math.round(Number(body.percent) * 10) / 10;
+      if (
+        !Number.isFinite(percent) ||
+        percent < MIN_WITHDRAWABLE_PERCENT ||
+        percent > MAX_WITHDRAWABLE_PERCENT
+      ) {
+        return res.status(400).json({
+          message: `Enter a withdrawal limit between ${MIN_WITHDRAWABLE_PERCENT}% and ${MAX_WITHDRAWABLE_PERCENT}%.`,
+        });
+      }
+      $set.withdrawablePercentage = percent;
+      from.percent = before.percent;
+      to.percent = percent;
+    }
+
+    if (hasDaily) {
+      if (body.ussdDailyLimit === null) {
+        $set.ussdDailyLimit = null;
+        to.ussdDailyLimit = null;
+      } else {
+        const daily = Math.round(Number(body.ussdDailyLimit));
+        if (!Number.isFinite(daily) || daily < 0 || daily > MAX_USSD_DAILY_LIMIT) {
+          return res.status(400).json({
+            message: `Enter a USSD daily limit between ₦0 and ₦${MAX_USSD_DAILY_LIMIT.toLocaleString()}. Use 0 for no daily limit.`,
+          });
+        }
+        $set.ussdDailyLimit = daily;
+        to.ussdDailyLimit = daily;
+      }
+      from.ussdDailyLimit = before.ussdDailyLimit;
+    }
+
+    const unchanged =
+      (!hasPercent || to.percent === from.percent) &&
+      (!hasDaily || to.ussdDailyLimit === from.ussdDailyLimit);
+    if (unchanged) {
+      return res.json(withdrawalLimitsView(before));
+    }
+
+    $set.withdrawalLimitsUpdatedAt = new Date();
+    $set.withdrawalLimitsUpdatedByName = String(req.user.fullName || req.user.email || "").trim();
+
+    await getCooperativeSettings(); // make sure the settings document exists
+    await CooperativeSetting.findOneAndUpdate({}, { $set });
+    clearWithdrawalSettingsCache();
+
+    await audit(req, "withdrawalLimits.update", "CooperativeSetting", "withdrawal-limits", {
+      from,
+      to,
+    });
+
+    res.json(withdrawalLimitsView(await getWithdrawalSettings({ fresh: true })));
+  } catch (err) {
+    console.error("Update withdrawal limits error:", err);
+    res.status(500).json({ message: "Failed to update the withdrawal limits." });
   }
 });
 
@@ -1465,14 +1594,15 @@ router.patch(
         }
 
         const amount = Number(txn.amount || 0);
+        const limits = await getWithdrawalSettings();
         const lockedAmount = Math.round(
           Number(
-            txn.lockedAmount || amount * LOCKED_SAVINGS_PERCENTAGE
+            txn.lockedAmount || amount * limits.lockedFraction
           ) * 100
         ) / 100;
         const withdrawalAmount = Math.round(
           Number(
-            txn.withdrawalAmount || amount * WITHDRAWABLE_PERCENTAGE
+            txn.withdrawalAmount || amount * limits.fraction
           ) * 100
         ) / 100;
 
@@ -1543,6 +1673,7 @@ router.patch(
         });
       }
 
+      const noticeLimits = await getWithdrawalSettings();
       const savingsNotification =
         action === "approve"
           ? {
@@ -1551,7 +1682,7 @@ router.patch(
                 txn.amount || 0
               ).toLocaleString()} has been approved and added to your savings balance. ₦${Number(
                 txn.withdrawalAmount || 0
-              ).toLocaleString()} of it (40%) is available to withdraw this month.`,
+              ).toLocaleString()} of it (${noticeLimits.percent}%) is available to withdraw this month.`,
             }
           : {
               title: "Savings Payment Rejected",

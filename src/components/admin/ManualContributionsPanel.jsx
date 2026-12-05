@@ -30,6 +30,23 @@ const sameMonth = (key) => String(key).slice(0, 7) === todayKey().slice(0, 7);
 const MAX_ROWS = 300;
 
 // Splits one CSV line, keeping commas that sit inside quotes ("50,000").
+// The office can change the monthly withdrawal share, so ask the server.
+function useWithdrawPercent(token) {
+  const [percent, setPercent] = useState(40);
+  useEffect(() => {
+    let live = true;
+    request("/admin/withdrawal-limits", { token })
+      .then((d) => {
+        if (live && Number.isFinite(Number(d?.percent))) setPercent(Number(d.percent));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [token]);
+  return percent;
+}
+
 function splitCsvLine(line, delimiter) {
   const cells = [];
   let current = "";
@@ -94,6 +111,7 @@ const TEMPLATE_CSV =
 ================================= */
 
 function RecordOne({ token, onDone }) {
+  const percent = useWithdrawPercent(token);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [member, setMember] = useState(null);
@@ -128,7 +146,7 @@ function RecordOne({ token, onDone }) {
 
   const amountNumber = Number(String(amount).replace(/,/g, ""));
   const validAmount = Number.isFinite(amountNumber) && amountNumber > 0;
-  const withdrawable = validAmount && date && sameMonth(date) ? amountNumber * 0.4 : 0;
+  const withdrawable = validAmount && date && sameMonth(date) ? amountNumber * (percent / 100) : 0;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -280,7 +298,7 @@ function RecordOne({ token, onDone }) {
         {validAmount && date ? (
           <p className={`ms-hint ${withdrawable ? "good" : ""}`}>
             {withdrawable
-              ? `Dated this month, so ${naira(withdrawable)} (40%) of it can be withdrawn this month.`
+              ? `Dated this month, so ${naira(withdrawable)} (${percent}%) of it can be withdrawn this month.`
               : "Dated before this month, so it adds to the savings balance but not to this month's withdrawal."}
           </p>
         ) : null}
@@ -315,6 +333,7 @@ const STATUS_LABEL = {
 };
 
 function ImportFromExcel({ token, onDone }) {
+  const percent = useWithdrawPercent(token);
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState(null);
@@ -460,7 +479,7 @@ function ImportFromExcel({ token, onDone }) {
             {shown.summary.withdrawableThisMonth > 0 ? (
               <span>
                 Dated this month: {naira(shown.summary.withdrawableThisMonth)} (up to{" "}
-                {naira(shown.summary.withdrawableThisMonth * 0.4)} can be withdrawn this month).
+                {naira(shown.summary.withdrawableThisMonth * (percent / 100))} can be withdrawn this month).
               </span>
             ) : null}
           </div>
@@ -657,6 +676,7 @@ function RecordedList({ token, canReverse, refreshKey }) {
 ================================= */
 
 function ManualContributionsPanel({ token }) {
+  const percent = useWithdrawPercent(token);
   const { user } = useAuth();
   const canRecord = hasPermission(user, "manualsavings.record");
   const canReverse = hasPermission(user, "manualsavings.reverse");
@@ -682,7 +702,7 @@ function ManualContributionsPanel({ token }) {
           <li>Each contribution is recorded on the date it was really paid and added to the member's savings balance.</li>
           <li>It appears in the member's transaction history like any other contribution.</li>
           <li>
-            Withdrawals follow the normal rule: <b>40% of the contributions dated this month</b> can be
+            Withdrawals follow the normal rule: <b>{percent}% of the contributions dated this month</b> can be
             withdrawn, once a month. Earlier months add to the balance (the locked 60% and older
             savings) only.
           </li>

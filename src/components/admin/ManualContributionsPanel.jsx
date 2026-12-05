@@ -353,6 +353,11 @@ function ImportFromExcel({ token, onDone }) {
   const onFile = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (/\.xlsx?$/i.test(file.name)) {
+      setError("That is an Excel file. In Excel choose File > Save As > CSV, then upload the CSV (or copy the rows and paste them below).");
+      event.target.value = "";
+      return;
+    }
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
@@ -438,7 +443,7 @@ function ImportFromExcel({ token, onDone }) {
       <div className="ms-import-actions">
         <label className="ms-secondary">
           Upload CSV file
-          <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} hidden />
+          <input type="file" accept=".csv,.txt,.tsv,text/*,application/vnd.ms-excel,application/csv,.xlsx,.xls" onChange={onFile} hidden />
         </label>
         <button type="button" className="ms-secondary" onClick={downloadTemplate}>
           Download template

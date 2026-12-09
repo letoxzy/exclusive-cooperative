@@ -33,6 +33,7 @@ import ServiceControlsPanel from "../components/admin/ServiceControlsPanel";
 import MembershipFeePanel from "../components/admin/MembershipFeePanel";
 import ManualContributionsPanel from "../components/admin/ManualContributionsPanel";
 import WithdrawalLimitsPanel from "../components/admin/WithdrawalLimitsPanel";
+import ChatPanel from "../components/admin/ChatPanel";
 import AuditLogPanel from "../components/admin/AuditLogPanel";
 import DeletionRequestsPanel from "../components/admin/DeletionRequestsPanel";
 import ReconciliationPanel from "../components/admin/ReconciliationPanel";
@@ -53,6 +54,29 @@ function AdminDashboard() {
   // Each office lands on its own first tab (only the Full Administrator and
   // Supervisor have Overview).
   const [activeSection, setActiveSection] = useState(() => landingSection(user));
+
+  // Number of member conversations waiting for a reply (red badge in the menu).
+  const canChat = hasPermission(user, "support.chat");
+  const [chatWaiting, setChatWaiting] = useState(0);
+  useEffect(() => {
+    if (!canChat || !user?.token) return undefined;
+    let alive = true;
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const data = await request("/admin/chat/unread", { token: user.token });
+        if (alive) setChatWaiting(Number(data.unread) || 0);
+      } catch {
+        // The badge is a convenience; ignore a failed check.
+      }
+    };
+    check();
+    const id = setInterval(check, 30000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [canChat, user?.token, activeSection]);
   const sidebar = useAdminSidebar();
 
   const [requests, setRequests] = useState([]);
@@ -3823,6 +3847,9 @@ function AdminDashboard() {
       case "manualsavings":
         return <ManualContributionsPanel token={user.token} />;
 
+      case "chat":
+        return <ChatPanel token={user.token} />;
+
       case "reports":
         return renderReports();
 
@@ -3859,6 +3886,7 @@ function AdminDashboard() {
           sidebar.closeIfOverlay();
         }}
         onLogout={logout}
+        badges={{ chat: chatWaiting }}
       />
 
       {sidebar.overlay && sidebar.open && (

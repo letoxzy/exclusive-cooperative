@@ -19,6 +19,7 @@ export const SECTION_ORDER = [
   "gallery",
   "services",
   "manualsavings",
+  "chat",
   "settings",
 ];
 
@@ -54,6 +55,7 @@ const SECTION_PERMISSIONS = {
   gallery: ["gallery.manage"],
   services: ["services.view", "services.manage"],
   manualsavings: ["manualsavings.view", "manualsavings.record", "manualsavings.reverse"],
+  chat: ["support.chat"],
 };
 
 /** The tabs this administrator sees, in the order they are shown. */

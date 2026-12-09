@@ -20,6 +20,7 @@ import {
   FaBalanceScale,
   FaClipboardList,
   FaUserSlash,
+  FaCommentDots,
 } from "react-icons/fa";
 
 import logo from "../../assets/logo.png";
@@ -128,13 +129,18 @@ const menuItems = [
     icon: FaToggleOn,
   },
   {
+    id: "chat",
+    label: "Member Chat",
+    icon: FaCommentDots,
+  },
+  {
     id: "settings",
     label: "Settings",
     icon: FaCog,
   },
 ];
 
-function AdminSidebar({ open = true, activeSection, onNavigate, onLogout }) {
+function AdminSidebar({ open = true, activeSection, onNavigate, onLogout, badges = {} }) {
   const { user } = useAuth();
   // Each office only sees the tabs its role may use.
   const itemsById = Object.fromEntries(menuItems.map((item) => [item.id, item]));
@@ -173,6 +179,11 @@ function AdminSidebar({ open = true, activeSection, onNavigate, onLogout }) {
             >
               <Icon className="admin-nav-icon" />
               <span>{item.label}</span>
+              {badges[item.id] > 0 && (
+                <span className="admin-nav-badge" aria-label={`${badges[item.id]} waiting`}>
+                  {badges[item.id] > 99 ? "99+" : badges[item.id]}
+                </span>
+              )}
             </button>
           );
         })}

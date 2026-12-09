@@ -26,6 +26,8 @@ import { startContributionReminderScheduler } from "./services/contributionRemin
 import { ensureChartOfAccounts } from "./services/ledger.js";
 import ussdRoutes from "./routes/ussdRoutes.js";
 import deviceRoutes from "./routes/deviceRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
+import chatAdminRoutes from "./routes/chatAdminRoutes.js";
 
 connectDB().then(async () => {
   startLoanOverdueScheduler();
@@ -117,6 +119,7 @@ app.use("/api/security", securityRoutes);
 app.use("/api/membership", membershipRoutes);
 app.use("/api/admin/reconciliation", reconciliationRoutes);
 app.use("/api/admin/manual-contributions", manualContributionRoutes);
+app.use("/api/admin/chat", chatAdminRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/public", publicRoutes);
@@ -127,6 +130,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/ussd", ussdRoutes);
 app.use("/api/devices", deviceRoutes);
+app.use("/api/chat", chatRoutes);
 
 app.get("/", (req, res) =>
   res.send("Exclusive Cooperative API is running")

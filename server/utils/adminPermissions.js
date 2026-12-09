@@ -31,6 +31,7 @@ export const ALL_SECTIONS = [
   "gallery",
   "services",
   "manualsavings",
+  "chat",
   "settings",
 ];
 
@@ -60,8 +61,9 @@ export const ADMIN_ROLES = {
       "membership.review",
       "membership.fee",
       "gallery.manage",
+      "support.chat",
     ],
-    sections: ["membership", "members", "gallery", "settings"],
+    sections: ["membership", "members", "gallery", "chat", "settings"],
   },
 
   cash: {
@@ -152,6 +154,7 @@ export const ADMIN_ROLES = {
       "loan.disburse",
       "withdrawals.view",
       "withdrawals.sync",
+      "support.chat",
       // Read access that the Overview and Reports figures need:
       "membership.view",
       "membership.fee",
@@ -176,6 +179,7 @@ export const ADMIN_ROLES = {
       "audit",
       "services",
       "manualsavings",
+      "chat",
       "settings",
     ],
   },

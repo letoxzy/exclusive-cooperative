@@ -112,7 +112,7 @@ export const clearLoginOtp = (userId, nonce) =>
  *   EMAILJS_OTP_SERVICE_ID    \
  *   EMAILJS_OTP_PUBLIC_KEY     > from the account that owns the OTP template;
  *   EMAILJS_OTP_PRIVATE_KEY   /  each falls back to the EMAILJS_* value if unset
- * Template variables: {{email}} {{name}} {{code}} {{expires_minutes}}
+ * Template variables: {{email}} {{name}} {{code}} {{d1}}..{{d6}} {{expires_minutes}}
  */
 export async function sendLoginOtpEmail({ email, name, code }) {
   const env = process.env;
@@ -133,6 +133,8 @@ export async function sendLoginOtpEmail({ email, name, code }) {
       email,
       name: name || "Member",
       code,
+      // One per digit, so the email template can draw six boxes: {{d1}} ... {{d6}}
+      d1: code[0], d2: code[1], d3: code[2], d4: code[3], d5: code[4], d6: code[5],
       expires_minutes: String(Math.round(OTP_EXPIRY_MS / 60000)),
     },
   };

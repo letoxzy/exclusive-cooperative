@@ -32,6 +32,10 @@ export const ALL_SECTIONS = [
   "services",
   "manualsavings",
   "chat",
+  "announcements",
+  "overdue",
+  "summary",
+  "export",
   "settings",
 ];
 
@@ -73,14 +77,15 @@ export const ADMIN_ROLES = {
       "repayments.review",
       "loans.view", // the Transactions tab lists loan payouts too
       "transactions.view",
+      "loans.followup",
     ],
-    sections: ["savings", "repayments", "transactions", "settings"],
+    sections: ["savings", "repayments", "transactions", "overdue", "settings"],
   },
 
   loan: {
     label: "Loan Officer",
-    permissions: ["loan.eligibility", "loan.decide", "loans.view"],
-    sections: ["loan-eligibility", "loan-requests", "settings"],
+    permissions: ["loan.eligibility", "loan.decide", "loans.view", "loans.followup"],
+    sections: ["loan-eligibility", "loan-requests", "overdue", "settings"],
   },
 
   disbursement: {
@@ -113,6 +118,7 @@ export const ADMIN_ROLES = {
       "repayments.view",
       "loans.view",
       "members.view",
+      "export.data",
     ],
     sections: [
       "reconciliation",
@@ -123,6 +129,7 @@ export const ADMIN_ROLES = {
       "dividends",
       "services",
       "manualsavings",
+      "export",
       "settings",
     ],
   },
@@ -155,6 +162,9 @@ export const ADMIN_ROLES = {
       "withdrawals.view",
       "withdrawals.sync",
       "support.chat",
+      "announcements.manage",
+      "loans.followup",
+      "export.data",
       // Read access that the Overview and Reports figures need:
       "membership.view",
       "membership.fee",
@@ -180,6 +190,10 @@ export const ADMIN_ROLES = {
       "services",
       "manualsavings",
       "chat",
+      "announcements",
+      "overdue",
+      "summary",
+      "export",
       "settings",
     ],
   },

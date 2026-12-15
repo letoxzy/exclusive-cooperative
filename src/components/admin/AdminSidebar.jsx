@@ -21,6 +21,10 @@ import {
   FaClipboardList,
   FaUserSlash,
   FaCommentDots,
+  FaBullhorn,
+  FaExclamationTriangle,
+  FaCalendarDay,
+  FaFileDownload,
 } from "react-icons/fa";
 
 import logo from "../../assets/logo.png";
@@ -132,6 +136,26 @@ const menuItems = [
     id: "chat",
     label: "Member Chat",
     icon: FaCommentDots,
+  },
+  {
+    id: "announcements",
+    label: "Announcements",
+    icon: FaBullhorn,
+  },
+  {
+    id: "overdue",
+    label: "Overdue Loans",
+    icon: FaExclamationTriangle,
+  },
+  {
+    id: "summary",
+    label: "Daily Summary",
+    icon: FaCalendarDay,
+  },
+  {
+    id: "export",
+    label: "Export Data",
+    icon: FaFileDownload,
   },
   {
     id: "settings",

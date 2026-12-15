@@ -28,10 +28,17 @@ import ussdRoutes from "./routes/ussdRoutes.js";
 import deviceRoutes from "./routes/deviceRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import chatAdminRoutes from "./routes/chatAdminRoutes.js";
+import accountRoutes from "./routes/accountRoutes.js";
+import overdueRoutes from "./routes/overdueRoutes.js";
+import adminToolsRoutes from "./routes/adminToolsRoutes.js";
+import { startDailySummaryScheduler } from "./services/dailySummaryService.js";
+import memberExtrasRoutes from "./routes/memberExtrasRoutes.js";
+import { adminRouter as announcementAdminRoutes, memberRouter as announcementMemberRoutes } from "./routes/announcementRoutes.js";
 
 connectDB().then(async () => {
   startLoanOverdueScheduler();
   startContributionReminderScheduler();
+  startDailySummaryScheduler();
   if (process.env.LEDGER_ENABLED === "true") {
     console.warn(
       "[ledger] LEDGER_ENABLED=true. The accounting ledger has NOT been fully tested against " +
@@ -120,6 +127,9 @@ app.use("/api/membership", membershipRoutes);
 app.use("/api/admin/reconciliation", reconciliationRoutes);
 app.use("/api/admin/manual-contributions", manualContributionRoutes);
 app.use("/api/admin/chat", chatAdminRoutes);
+app.use("/api/admin/announcements", announcementAdminRoutes);
+app.use("/api/admin/overdue", overdueRoutes);
+app.use("/api/admin/tools", adminToolsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/public", publicRoutes);
@@ -131,6 +141,9 @@ app.use("/api/gallery", galleryRoutes);
 app.use("/api/ussd", ussdRoutes);
 app.use("/api/devices", deviceRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/account", accountRoutes);
+app.use("/api/announcements", announcementMemberRoutes);
+app.use("/api", memberExtrasRoutes);
 
 app.get("/", (req, res) =>
   res.send("Exclusive Cooperative API is running")

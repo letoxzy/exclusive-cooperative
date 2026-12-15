@@ -19,6 +19,13 @@ const cooperativeSettingSchema = new mongoose.Schema(
     ussdDailyLimit: { type: Number, default: null, min: 0 },
     withdrawalLimitsUpdatedAt: { type: Date, default: null },
     withdrawalLimitsUpdatedByName: { type: String, default: "", trim: true },
+    // When the office answers chat messages (Lagos time). Shown to members in the app.
+    chatHours: {
+      enabled: { type: Boolean, default: true },
+      days: { type: [Number], default: [1, 2, 3, 4, 5] }, // 0 = Sunday
+      start: { type: String, default: "08:00" },
+      end: { type: String, default: "17:00" },
+    },
     repaymentAccountName: {
       type: String,
       default: "Exclusive Cooperative Multipurpose Society Limited",

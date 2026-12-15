@@ -18,6 +18,10 @@ const chatThreadSchema = new mongoose.Schema(
     unreadForMember: { type: Number, default: 0, min: 0 },
     unreadForAdmin: { type: Number, default: 0, min: 0 },
     handledByName: { type: String, default: "" },
+    // The officer who took this conversation (null = nobody yet).
+    assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
+    assignedToName: { type: String, default: "" },
+    assignedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

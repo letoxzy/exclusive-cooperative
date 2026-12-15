@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import request from "../../utils/api";
+import { useAuth } from "../../context/AuthContext";
+import { hasPermission } from "../../utils/adminAccess";
 import { when } from "./adminFormat";
 import "../../styles/admin-chat.css";
 
@@ -31,10 +33,205 @@ function Avatar({ member }) {
   );
 }
 
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// Edit the reusable replies the office can insert into a message.
+function QuickRepliesModal({ token, replies, onChange, onClose }) {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const reset = () => {
+    setTitle("");
+    setBody("");
+    setEditing(null);
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (editing) {
+        const data = await request(`/admin/chat/quick-replies/${editing}`, {
+          method: "PATCH",
+          token,
+          body: { title, text: body },
+        });
+        onChange(replies.map((r) => (r.id === editing ? data.reply : r)));
+      } else {
+        const data = await request("/admin/chat/quick-replies", { method: "POST", token, body: { title, text: body } });
+        onChange([...replies, data.reply]);
+      }
+      reset();
+    } catch (err) {
+      setError(err.message || "Could not save the reply.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (reply) => {
+    if (!window.confirm(`Delete the quick reply "${reply.title}"?`)) return;
+    try {
+      await request(`/admin/chat/quick-replies/${reply.id}`, { method: "DELETE", token });
+      onChange(replies.filter((r) => r.id !== reply.id));
+      if (editing === reply.id) reset();
+    } catch (err) {
+      setError(err.message || "Could not delete the reply.");
+    }
+  };
+
+  return (
+    <div className="chat-modal-back" role="dialog" aria-modal="true" aria-label="Quick replies" onClick={onClose}>
+      <div className="chat-modal" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <h3>Quick replies</h3>
+          <button type="button" onClick={onClose} aria-label="Close">✕</button>
+        </header>
+        <div className="chat-modal-body">
+          <ul className="chat-qr-list">
+            {replies.map((r) => (
+              <li key={r.id}>
+                <div>
+                  <strong>{r.title}</strong>
+                  <p>{r.text}</p>
+                </div>
+                <span>
+                  <button type="button" onClick={() => { setEditing(r.id); setTitle(r.title); setBody(r.text); }}>Edit</button>
+                  <button type="button" className="danger" onClick={() => remove(r)}>Delete</button>
+                </span>
+              </li>
+            ))}
+            {replies.length === 0 ? <li className="chat-empty">No quick replies yet.</li> : null}
+          </ul>
+
+          <form onSubmit={save} className="chat-qr-form">
+            <h4>{editing ? "Edit reply" : "Add a reply"}</h4>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short title, e.g. Withdrawal timing" maxLength={40} />
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="The message the member will receive" rows={3} maxLength={1000} />
+            {error ? <p className="chat-error" role="alert">{error}</p> : null}
+            <div className="chat-modal-actions">
+              {editing ? <button type="button" onClick={reset}>Cancel edit</button> : null}
+              <button type="submit" className="primary" disabled={busy || !title.trim() || !body.trim()}>
+                {busy ? "Saving…" : editing ? "Save changes" : "Add reply"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Days and times the app tells members the office answers.
+function OfficeHoursModal({ token, canEdit, onClose }) {
+  const [hours, setHours] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    request("/admin/chat/hours", { token })
+      .then((d) => {
+        setHours(d.hours);
+        setPreview(d.preview?.text || "");
+      })
+      .catch((err) => setError(err.message || "Could not load the office hours."));
+  }, [token]);
+
+  const toggleDay = (d) =>
+    setHours((h) => ({ ...h, days: h.days.includes(d) ? h.days.filter((x) => x !== d) : [...h.days, d].sort() }));
+
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    setSaved(false);
+    try {
+      const d = await request("/admin/chat/hours", { method: "PUT", token, body: hours });
+      setHours(d.hours);
+      setPreview(d.preview?.text || "");
+      setSaved(true);
+    } catch (err) {
+      setError(err.message || "Could not save the office hours.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="chat-modal-back" role="dialog" aria-modal="true" aria-label="Office hours" onClick={onClose}>
+      <div className="chat-modal" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <h3>Office hours</h3>
+          <button type="button" onClick={onClose} aria-label="Close">✕</button>
+        </header>
+        <div className="chat-modal-body">
+          {!hours ? (
+            <p className="chat-empty">{error || "Loading…"}</p>
+          ) : (
+            <>
+              <p className="chat-hint">Members can always send a message. These hours only decide what the app tells them.</p>
+              <label className="chat-check">
+                <input type="checkbox" checked={hours.enabled} disabled={!canEdit} onChange={(e) => setHours({ ...hours, enabled: e.target.checked })} />
+                Show office hours in the app
+              </label>
+              <div className="chat-days" aria-label="Days">
+                {DAY_LABELS.map((label, d) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={hours.days.includes(d) ? "on" : ""}
+                    disabled={!canEdit || !hours.enabled}
+                    onClick={() => toggleDay(d)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="chat-times">
+                <label>
+                  From
+                  <input type="time" value={hours.start} disabled={!canEdit || !hours.enabled} onChange={(e) => setHours({ ...hours, start: e.target.value })} />
+                </label>
+                <label>
+                  To
+                  <input type="time" value={hours.end} disabled={!canEdit || !hours.enabled} onChange={(e) => setHours({ ...hours, end: e.target.value })} />
+                </label>
+              </div>
+              <p className="chat-hint">Members see: <strong>{hours.enabled ? preview || "…" : "nothing (hours hidden)"}</strong></p>
+              {!canEdit ? <p className="chat-hint">Only a supervisor can change the hours.</p> : null}
+              {error ? <p className="chat-error" role="alert">{error}</p> : null}
+              {saved ? <p className="chat-ok">Saved.</p> : null}
+              {canEdit ? (
+                <div className="chat-modal-actions">
+                  <button type="button" className="primary" onClick={save} disabled={busy}>
+                    {busy ? "Saving…" : "Save hours"}
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChatPanel({ token }) {
+  const { user: me } = useAuth();
+  const canEditHours = hasPermission(me, "settings.manage");
+  const [staff, setStaff] = useState([]);
+  const [replies, setReplies] = useState([]);
+  const [showReplies, setShowReplies] = useState(false);
+  const [manageReplies, setManageReplies] = useState(false);
+  const [showHours, setShowHours] = useState(false);
   const [threads, setThreads] = useState([]);
   const [counts, setCounts] = useState({ open: 0, waiting: 0 });
-  const [filter, setFilter] = useState("open"); // open | waiting | closed | all
+  const [filter, setFilter] = useState("open"); // open | waiting | mine | unassigned | closed | all
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [listError, setListError] = useState("");
@@ -54,6 +251,12 @@ function ChatPanel({ token }) {
   const activeRef = useRef(null);
   activeRef.current = activeId;
 
+  // Officers and saved replies are loaded once.
+  useEffect(() => {
+    request("/admin/chat/staff", { token }).then((d) => setStaff(d.staff || [])).catch(() => {});
+    request("/admin/chat/quick-replies", { token }).then((d) => setReplies(d.replies || [])).catch(() => {});
+  }, [token]);
+
   // Wait a moment after typing before searching.
   useEffect(() => {
     const id = setTimeout(() => setQuery(search.trim()), 350);
@@ -66,6 +269,11 @@ function ChatPanel({ token }) {
       if (filter === "open") params.set("status", "open");
       if (filter === "closed") params.set("status", "closed");
       if (filter === "waiting") params.set("unread", "1");
+      if (filter === "mine") params.set("assigned", "me");
+      if (filter === "unassigned") {
+        params.set("assigned", "none");
+        params.set("status", "open");
+      }
       if (query) params.set("q", query);
       const data = await request(`/admin/chat/threads?${params}`, { token });
       setThreads(data.threads || []);
@@ -184,6 +392,27 @@ function ChatPanel({ token }) {
     }
   };
 
+  const assign = async (value) => {
+    if (!activeId) return;
+    try {
+      const data = await request(`/admin/chat/threads/${activeId}`, {
+        method: "PATCH",
+        token,
+        body: { assignTo: value || null },
+      });
+      setThread(data.thread);
+      loadList();
+    } catch (err) {
+      setError(err.message || "Could not assign the conversation.");
+    }
+  };
+
+  const insertReply = (reply) => {
+    const first = String(thread?.member?.fullName || "").split(" ")[0];
+    setText((old) => (old ? `${old}\n${reply.text}` : reply.text).replace(/\{name\}/g, first));
+    setShowReplies(false);
+  };
+
   const onPick = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -204,6 +433,8 @@ function ChatPanel({ token }) {
   const FILTERS = [
     ["open", `Open (${counts.open})`],
     ["waiting", `Waiting (${counts.waiting})`],
+    ["mine", "Mine"],
+    ["unassigned", "Unassigned"],
     ["closed", "Closed"],
     ["all", "All"],
   ];
@@ -218,6 +449,9 @@ function ChatPanel({ token }) {
             Members write to the office from the mobile app. Replies reach them as a push alert.
           </p>
         </div>
+        <button type="button" className="chat-status-btn" onClick={() => setShowHours(true)}>
+          Office hours
+        </button>
       </div>
 
       <div className={`chat-shell ${activeId ? "has-active" : ""}`}>
@@ -271,7 +505,14 @@ function ChatPanel({ token }) {
                     </span>
                     {t.unread ? <span className="chat-count">{t.unread}</span> : null}
                   </span>
-                  {t.topic ? <span className="chat-topic">{t.topic}</span> : null}
+                  <span className="chat-tags">
+                    {t.topic ? <span className="chat-topic">{t.topic}</span> : null}
+                    {t.assignedToName ? (
+                      <span className="chat-owner">{t.assignedTo === me?._id || t.assignedTo === me?.id ? "You" : t.assignedToName}</span>
+                    ) : t.status === "open" ? (
+                      <span className="chat-owner none">Unassigned</span>
+                    ) : null}
+                  </span>
                 </span>
               </button>
             ))}
@@ -294,6 +535,21 @@ function ChatPanel({ token }) {
                     {[thread?.member?.memberId, thread?.member?.email].filter(Boolean).join(" · ")}
                   </span>
                 </div>
+                {thread ? (
+                  <select
+                    className="chat-assign"
+                    aria-label="Assigned to"
+                    value={thread.assignedTo || ""}
+                    onChange={(e) => assign(e.target.value)}
+                  >
+                    <option value="">Unassigned</option>
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
                 {thread ? (
                   <button
                     type="button"
@@ -329,6 +585,20 @@ function ChatPanel({ token }) {
               {error ? <p className="chat-error" role="alert">{error}</p> : null}
 
               <form className="chat-compose" onSubmit={send}>
+                {showReplies ? (
+                  <div className="chat-qr-menu" role="menu">
+                    {replies.map((r) => (
+                      <button key={r.id} type="button" role="menuitem" onClick={() => insertReply(r)}>
+                        <strong>{r.title}</strong>
+                        <span>{r.text}</span>
+                      </button>
+                    ))}
+                    {replies.length === 0 ? <p className="chat-empty">No quick replies yet.</p> : null}
+                    <button type="button" className="manage" onClick={() => { setShowReplies(false); setManageReplies(true); }}>
+                      Manage quick replies…
+                    </button>
+                  </div>
+                ) : null}
                 {photo ? (
                   <div className="chat-photo-chip">
                     {photo.name}
@@ -341,6 +611,16 @@ function ChatPanel({ token }) {
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPick} />
                   <button type="button" className="chat-attach" onClick={() => fileRef.current?.click()} aria-label="Attach a photo">
                     📎
+                  </button>
+                  <button
+                    type="button"
+                    className="chat-attach"
+                    onClick={() => setShowReplies((v) => !v)}
+                    aria-label="Quick replies"
+                    aria-expanded={showReplies}
+                    title="Quick replies"
+                  >
+                    ⚡
                   </button>
                   <textarea
                     value={text}
@@ -361,6 +641,11 @@ function ChatPanel({ token }) {
           )}
         </section>
       </div>
+
+      {manageReplies ? (
+        <QuickRepliesModal token={token} replies={replies} onChange={setReplies} onClose={() => setManageReplies(false)} />
+      ) : null}
+      {showHours ? <OfficeHoursModal token={token} canEdit={canEditHours} onClose={() => setShowHours(false)} /> : null}
     </>
   );
 }

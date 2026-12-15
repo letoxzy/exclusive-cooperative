@@ -34,6 +34,10 @@ import MembershipFeePanel from "../components/admin/MembershipFeePanel";
 import ManualContributionsPanel from "../components/admin/ManualContributionsPanel";
 import WithdrawalLimitsPanel from "../components/admin/WithdrawalLimitsPanel";
 import ChatPanel from "../components/admin/ChatPanel";
+import AnnouncementsPanel from "../components/admin/AnnouncementsPanel";
+import OverdueLoansPanel from "../components/admin/OverdueLoansPanel";
+import DailySummaryPanel from "../components/admin/DailySummaryPanel";
+import ExportPanel from "../components/admin/ExportPanel";
 import AuditLogPanel from "../components/admin/AuditLogPanel";
 import DeletionRequestsPanel from "../components/admin/DeletionRequestsPanel";
 import ReconciliationPanel from "../components/admin/ReconciliationPanel";
@@ -3849,6 +3853,18 @@ function AdminDashboard() {
 
       case "chat":
         return <ChatPanel token={user.token} />;
+
+      case "announcements":
+        return <AnnouncementsPanel token={user.token} />;
+
+      case "overdue":
+        return <OverdueLoansPanel token={user.token} />;
+
+      case "summary":
+        return <DailySummaryPanel token={user.token} />;
+
+      case "export":
+        return <ExportPanel token={user.token} />;
 
       case "reports":
         return renderReports();

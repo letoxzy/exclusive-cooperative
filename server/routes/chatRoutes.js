@@ -6,6 +6,7 @@ import { memberOnly } from "../middleware/membershipMiddleware.js";
 import ChatMessage from "../models/ChatMessage.js";
 import ChatThread from "../models/ChatThread.js";
 import { uploadBufferToCloudinary } from "../utils/cloudinaryUpload.js";
+import { describeHours, getChatHours } from "../utils/chatHours.js";
 import {
   cleanText,
   IMAGE_TYPES,
@@ -36,6 +37,20 @@ const sendLimiter = rateLimit({
 });
 
 router.use(protect, memberOnly);
+
+// GET /api/chat/hours -> { enabled, open, text, assignedToName }
+router.get("/hours", async (req, res) => {
+  try {
+    const [hours, thread] = await Promise.all([
+      getChatHours(),
+      ChatThread.findOne({ user: req.user._id }).select("assignedToName").lean(),
+    ]);
+    res.json({ ...describeHours(hours), assignedToName: thread?.assignedToName || "" });
+  } catch (err) {
+    console.error("Chat hours error:", err);
+    res.json({ enabled: false, open: true, text: "", assignedToName: "" });
+  }
+});
 
 // GET /api/chat/unread -> { unread }
 router.get("/unread", async (req, res) => {

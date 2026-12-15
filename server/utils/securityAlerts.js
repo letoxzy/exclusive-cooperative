@@ -25,6 +25,18 @@ const ALERTS = {
     title: "Withdrawal PIN Created",
     message: () => `A withdrawal PIN was set on your account. ${CONTACT}`,
   },
+  "withdrawal-pin-reset": {
+    title: "Withdrawal PIN Reset",
+    message: () => `Your withdrawal PIN was reset using your account password. ${CONTACT}`,
+  },
+  "email-changed": {
+    title: "Email Address Changed",
+    message: ({ to }) => `Your sign-in email was changed${to ? ` to ${to}` : ""}. ${CONTACT}`,
+  },
+  "phone-changed": {
+    title: "Phone Number Changed",
+    message: ({ to }) => `Your phone number was changed${to ? ` to ${to}` : ""}. ${CONTACT}`,
+  },
   "password-changed": {
     title: "Password Changed",
     message: () => `Your account password was changed. ${CONTACT}`,

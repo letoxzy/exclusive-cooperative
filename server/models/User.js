@@ -26,6 +26,24 @@ const userSchema = new mongoose.Schema(
     },
     mustChangePassword: { type: Boolean, default: false },
 
+    // Referral: each member gets a short code; new members can enter one at sign-up.
+    referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
+
+    // A change of email or phone waiting for its 6-digit code.
+    pendingContact: {
+      type: {
+        field: { type: String, enum: ["email", "phone"] },
+        value: { type: String },
+        hash: { type: String },
+        expires: { type: Date },
+        attempts: { type: Number, default: 0 },
+      },
+      default: null,
+      select: false,
+    },
+    language: { type: String, enum: ["en", "pcm", "yo"], default: "en" },
+
     savingsBalance: { type: Number, default: 0 },
     contributionFrequency: {
       type: String,

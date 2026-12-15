@@ -142,12 +142,25 @@ router.post("/register", requireService("registrations"), async (req, res) => {
       });
     }
 
+    // Optional: a member's referral code. A wrong code is refused, so nobody
+    // thinks they were referred when they were not.
+    let referredBy = null;
+    const referralCode = String(req.body?.referralCode || "").trim().toUpperCase();
+    if (referralCode) {
+      const referrer = await User.findOne({ referralCode }).select("_id").lean();
+      if (!referrer) {
+        return res.status(400).json({ message: "That referral code is not valid. Check it or leave it empty." });
+      }
+      referredBy = referrer._id;
+    }
+
     const user = await User.create({
       fullName,
       email,
       password,
       phone: storedPhone,
       dateOfBirth: dob.date,
+      ...(referredBy ? { referredBy } : {}),
     });
 
     const token = generateToken(user._id);

@@ -20,6 +20,10 @@ export const SECTION_ORDER = [
   "services",
   "manualsavings",
   "chat",
+  "announcements",
+  "overdue",
+  "summary",
+  "export",
   "settings",
 ];
 
@@ -56,6 +60,10 @@ const SECTION_PERMISSIONS = {
   services: ["services.view", "services.manage"],
   manualsavings: ["manualsavings.view", "manualsavings.record", "manualsavings.reverse"],
   chat: ["support.chat"],
+  announcements: ["announcements.manage"],
+  overdue: ["loans.followup"],
+  summary: ["overview.view"],
+  export: ["export.data"],
 };
 
 /** The tabs this administrator sees, in the order they are shown. */

@@ -3,6 +3,7 @@ import express from "express";
 import { requireService } from "../middleware/requireService.js";
 import multer from "multer";
 import Loan from "../models/Loan.js";
+import User from "../models/User.js";
 import LoanRepayment from "../models/LoanRepayment.js";
 import LoanEligibility from "../models/LoanEligibility.js";
 import Membership from "../models/Membership.js";
@@ -246,6 +247,9 @@ router.get("/eligibility", protect, requireApprovedMember, async (req, res) => {
       isApprovedMember: req.user.isApprovedMember,
       isLoanEligible: req.user.isLoanEligible,
       membershipType: req.user.membershipType,
+      // A referral reward: the next loan has no interest.
+      interestWaiver:
+        req.user.membershipType !== "interest-free" && Number(req.user.referralFreeLoans || 0) > 0,
       eligibilityApplication,
       savingsBalance,
       eligibleAmount,
@@ -365,17 +369,30 @@ router.post("/", protect, requireApprovedMember, requireService("loan_applicatio
     // Interest + repayment calculation
     // ---------------------------------------
 
+    // A referral reward can make this loan interest-free. Claimed atomically so two
+    // applications at once can never both use it.
+    let referralWaiver = false;
+    if (req.user.membershipType !== "interest-free" && Number(req.user.referralFreeLoans || 0) > 0) {
+      const claimed = await User.updateOne(
+        { _id: req.user._id, referralFreeLoans: { $gt: 0 } },
+        { $inc: { referralFreeLoans: -1 } }
+      );
+      referralWaiver = claimed.modifiedCount === 1;
+    }
+
     const { interestRate, totalRepayment } = calculateLoanTerms(
       requestedAmount,
       months,
-      req.user.membershipType
+      referralWaiver ? "interest-free" : req.user.membershipType
     );
 
     // ---------------------------------------
     // Create application
     // ---------------------------------------
 
-    const loan = await Loan.create({
+    let loan;
+    try {
+    loan = await Loan.create({
       user: req.user._id,
 
       loanType,
@@ -387,6 +404,8 @@ router.post("/", protect, requireApprovedMember, requireService("loan_applicatio
       eligibleAmount,
 
       interestRate,
+
+      referralWaiver,
 
       termMonths: months,
 
@@ -405,6 +424,12 @@ router.post("/", protect, requireApprovedMember, requireService("loan_applicatio
 
       applicationDate: new Date(),
     });
+    } catch (createError) {
+      if (referralWaiver) {
+        await User.updateOne({ _id: req.user._id }, { $inc: { referralFreeLoans: 1 } });
+      }
+      throw createError;
+    }
 
     const populatedLoan = await Loan.findById(loan._id).populate(
       "user",

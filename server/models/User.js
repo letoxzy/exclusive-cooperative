@@ -28,6 +28,8 @@ const userSchema = new mongoose.Schema(
 
     // Referral: each member gets a short code; new members can enter one at sign-up.
     referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
+    // Loans the member may take interest-free as a referral reward.
+    referralFreeLoans: { type: Number, default: 0, min: 0 },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
 
     // A change of email or phone waiting for its 6-digit code.

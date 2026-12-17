@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import User from "../models/User.js";
 import AccountDeletionRequest from "../models/AccountDeletionRequest.js";
 import { getAllServiceStates } from "../utils/serviceControls.js";
+import { getWithdrawalSettings } from "../utils/withdrawalSettings.js";
 
 const router = express.Router();
 
@@ -25,6 +26,19 @@ router.get("/services", async (req, res) => {
     // Fail open: if this cannot be read, report everything as available.
     res.set("Cache-Control", "no-store");
     res.json({ services: {} });
+  }
+});
+
+// GET /api/public/withdrawal-percent
+// The monthly withdrawal share the office has set (and the locked share), so the
+// website's explainer text never goes out of date. Holds nothing private.
+router.get("/withdrawal-percent", async (req, res) => {
+  try {
+    const { percent } = await getWithdrawalSettings();
+    res.set("Cache-Control", "public, max-age=60");
+    res.json({ percent, locked: Math.round((100 - percent) * 100) / 100 });
+  } catch {
+    res.json({ percent: 40, locked: 60 });
   }
 });
 

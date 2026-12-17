@@ -4,6 +4,7 @@ import { createNotificationAndPush } from "./createNotification.js";
 import { runAtomic } from "./atomic.js";
 import { getWithdrawalSettings } from "./withdrawalSettings.js";
 import { postSavingsDeposit } from "../services/ledger.js";
+import { checkReferral } from "./referral.js";
 import {
   LOCKED_SAVINGS_PERCENTAGE,
   WITHDRAWABLE_PERCENTAGE,
@@ -109,6 +110,9 @@ export async function creditPaystackSavingsPayment({ userId, amount, reference }
   } catch (err) {
     console.error("Savings notification error:", err.message);
   }
+
+  // A first contribution can complete a friend's referral (never blocks the payment).
+  void checkReferral(userId);
 
   return {
     alreadyProcessed: false,

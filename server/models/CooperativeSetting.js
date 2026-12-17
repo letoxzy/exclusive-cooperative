@@ -19,6 +19,15 @@ const cooperativeSettingSchema = new mongoose.Schema(
     ussdDailyLimit: { type: Number, default: null, min: 0 },
     withdrawalLimitsUpdatedAt: { type: Date, default: null },
     withdrawalLimitsUpdatedByName: { type: String, default: "", trim: true },
+    // Referral reward the office offers (see utils/referral.js).
+    referral: {
+      enabled: { type: Boolean, default: false },
+      // "savings": cash added to the referrer's savings. "interest-free-loan": their next loan has no interest.
+      rewardType: { type: String, enum: ["savings", "interest-free-loan"], default: "savings" },
+      savingsAmount: { type: Number, default: 0, min: 0, max: 10000000 },
+      updatedAt: { type: Date, default: null },
+      updatedByName: { type: String, default: "" },
+    },
     // When the office answers chat messages (Lagos time). Shown to members in the app.
     chatHours: {
       enabled: { type: Boolean, default: true },

@@ -708,7 +708,7 @@ function ManualContributionsPanel({ token }) {
           <li>It appears in the member's transaction history like any other contribution.</li>
           <li>
             Withdrawals follow the normal rule: <b>{percent}% of the contributions dated this month</b> can be
-            withdrawn, once a month. Earlier months add to the balance (the locked 60% and older
+            withdrawn, once a month. Earlier months add to the balance (the locked {Math.round((100 - percent) * 100) / 100}% and older
             savings) only.
           </li>
           <li>A row that was already recorded is skipped, so uploading a file twice never credits anyone twice.</li>

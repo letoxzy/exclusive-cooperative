@@ -9,6 +9,7 @@ import "../styles/dashboard-balance.css";
 import { useFlash } from "../context/ToastContext.jsx";
 import CreditCelebrations from "../components/CreditCelebrations";
 import { nextStepText, reapplyState } from "../utils/membershipStatus";
+import useWithdrawalPercent from "../hooks/useWithdrawalPercent";
 
 // Long amounts get a smaller font so the whole number always fits on one line.
 const figureSize = (text) => {
@@ -20,6 +21,7 @@ const figureSize = (text) => {
 
 function Dashboard() {
   const { user, logout, refreshUser } = useAuth();
+  const share = useWithdrawalPercent();
 
   const [amount, setAmount] = useState("");
   const [requests, setRequests] = useState([]);
@@ -792,7 +794,7 @@ function Dashboard() {
                 <p className="eyebrow">Savings</p>
                 <h2>Withdraw your savings</h2>
                 <p className="dash-note">
-                  Each contribution places 60% into locked savings and 40% into
+                  Each contribution places {share.locked}% into locked savings and {share.percent}% into
                   the current month's withdrawal pool. Savings withdrawals are
                   available once per month and are unavailable while you have an
                   outstanding loan.

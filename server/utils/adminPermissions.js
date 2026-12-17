@@ -36,6 +36,7 @@ export const ALL_SECTIONS = [
   "overdue",
   "summary",
   "export",
+  "referrals",
   "settings",
 ];
 
@@ -66,8 +67,9 @@ export const ADMIN_ROLES = {
       "membership.fee",
       "gallery.manage",
       "support.chat",
+      "referrals.view",
     ],
-    sections: ["membership", "members", "gallery", "chat", "settings"],
+    sections: ["membership", "members", "referrals", "gallery", "chat", "settings"],
   },
 
   cash: {
@@ -165,6 +167,7 @@ export const ADMIN_ROLES = {
       "announcements.manage",
       "loans.followup",
       "export.data",
+      "referrals.manage",
       // Read access that the Overview and Reports figures need:
       "membership.view",
       "membership.fee",
@@ -194,6 +197,7 @@ export const ADMIN_ROLES = {
       "overdue",
       "summary",
       "export",
+      "referrals",
       "settings",
     ],
   },

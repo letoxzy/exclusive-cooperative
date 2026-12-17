@@ -22,6 +22,7 @@ import {
   FaUserSlash,
   FaCommentDots,
   FaBullhorn,
+  FaUserPlus,
   FaExclamationTriangle,
   FaCalendarDay,
   FaFileDownload,
@@ -156,6 +157,11 @@ const menuItems = [
     id: "export",
     label: "Export Data",
     icon: FaFileDownload,
+  },
+  {
+    id: "referrals",
+    label: "Referrals",
+    icon: FaUserPlus,
   },
   {
     id: "settings",

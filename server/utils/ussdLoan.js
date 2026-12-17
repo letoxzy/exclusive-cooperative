@@ -104,10 +104,11 @@ export async function runLoanLimit(inputs, ctx) {
   if (amount > eligibleAmount) return end(`You can apply for a maximum of ${naira(eligibleAmount)}.`);
 
   // 3. repayment period (rates come from the backend's own calculation)
-  const interestFree = e.membershipType === "interest-free";
+  const loanType = e.interestWaiver ? "interest-free" : e.membershipType;
+  const interestFree = loanType === "interest-free";
   const terms = ALLOWED_TERMS.map((months) => ({
     months,
-    rate: calculateLoanTerms(amount, months, e.membershipType).interestRate,
+    rate: calculateLoanTerms(amount, months, loanType).interestRate,
   }));
   if (!more()) {
     const lines = terms.map((t, n) => `${n + 1}. ${t.months} months${interestFree ? "" : ` (${t.rate}% interest)`}`);
@@ -128,7 +129,7 @@ export async function runLoanLimit(inputs, ctx) {
   if (!purpose) return invalid();
 
   // 5. confirm
-  const { totalRepayment } = calculateLoanTerms(amount, term.months, e.membershipType);
+  const { totalRepayment } = calculateLoanTerms(amount, term.months, loanType);
   if (!more()) {
     return con(
       `${type.label} loan ${naira(amount)} over ${term.months} months${interestFree ? "" : ` at ${term.rate}%`}.\nTotal repayment: ${naira(totalRepayment)}\n1. Confirm\n2. Cancel`

@@ -24,6 +24,7 @@ export const SECTION_ORDER = [
   "overdue",
   "summary",
   "export",
+  "referrals",
   "settings",
 ];
 
@@ -64,6 +65,7 @@ const SECTION_PERMISSIONS = {
   overdue: ["loans.followup"],
   summary: ["overview.view"],
   export: ["export.data"],
+  referrals: ["referrals.view", "referrals.manage"],
 };
 
 /** The tabs this administrator sees, in the order they are shown. */

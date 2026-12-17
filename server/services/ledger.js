@@ -15,6 +15,7 @@ export const ACCOUNTS = {
   OVERDUE_CHARGES_INCOME: "4100",
   WITHDRAWAL_FEE_INCOME: "4200",
   DIVIDENDS_DISTRIBUTED: "5000",
+  REFERRAL_REWARDS: "5100",
 };
 
 export const DEFAULT_ACCOUNTS = [
@@ -28,6 +29,7 @@ export const DEFAULT_ACCOUNTS = [
   { code: "4100", name: "Overdue Charges Income", type: "income", normalBalance: "credit" },
   { code: "4200", name: "Withdrawal Fee Income", type: "income", normalBalance: "credit" },
   { code: "5000", name: "Dividends Distributed", type: "expense", normalBalance: "debit" },
+  { code: "5100", name: "Referral Rewards", type: "expense", normalBalance: "debit" },
 ];
 
 export const ledgerEnabled = () => process.env.LEDGER_ENABLED === "true";
@@ -174,6 +176,26 @@ export async function postDividendPayout({ entry, postedBy }, ctx) {
       lines: [
         { account: ACCOUNTS.DIVIDENDS_DISTRIBUTED, debit: k, user: entry.user },
         { account: ACCOUNTS.BANK, credit: k },
+      ],
+    },
+    ctx
+  );
+}
+
+/** Referral reward credited to a member's savings: the cooperative's expense, no cash moves. */
+export async function postReferralReward({ rewardId, userId, amount }, ctx) {
+  if (!ledgerEnabled()) return noop;
+  await ensureChartOfAccounts();
+  const k = toKobo(amount);
+  return postJournalEntry(
+    {
+      reference: `referral:${rewardId}`,
+      description: "Referral reward added to member savings",
+      sourceType: "referral",
+      sourceId: rewardId,
+      lines: [
+        { account: ACCOUNTS.REFERRAL_REWARDS, debit: k, user: userId },
+        { account: ACCOUNTS.MEMBER_SAVINGS, credit: k, user: userId },
       ],
     },
     ctx

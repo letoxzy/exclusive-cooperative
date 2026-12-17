@@ -3,8 +3,10 @@ import { Helmet } from "react-helmet-async";
 import "../styles/savings.css";
 import PageImage from "../components/PageImage";
 import useScrollReveal from "../hooks/useScrollReveal";
+import useWithdrawalPercent from "../hooks/useWithdrawalPercent";
 
 function Savings() {
+  const share = useWithdrawalPercent();
   const pageRef = useScrollReveal();
 
   return (
@@ -48,8 +50,8 @@ function Savings() {
           <p className="big-figure">₦10,000</p>
 
           <p>
-            The minimum regular contribution is ₦10,000. 60% of each approved
-            contribution is added to locked savings, while 40% contributes to
+            The minimum regular contribution is ₦10,000. {share.locked}% of each approved
+            contribution is added to locked savings, while {share.percent}% contributes to
             the current month's withdrawal pool.
           </p>
         </div>

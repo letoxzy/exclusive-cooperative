@@ -1,0 +1,17 @@
+.rf-settings { background: #fff; border: 1px solid var(--border, #dfe7e2); border-radius: 14px; padding: 16px; margin: 16px 0 18px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+.rf-settings h3 { margin: 0; font-size: 16px; }
+.rf-switch { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.rf-switch input { width: 18px; height: 18px; accent-color: #0b6b3a; }
+.rf-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.rf-type { border: 1px solid var(--border, #dfe7e2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; cursor: pointer; }
+.rf-type input { justify-self: start; accent-color: #0b6b3a; }
+.rf-type span { font-size: 12px; color: #68756e; }
+.rf-type.on { border-color: #0b6b3a; background: #e9f6ef; }
+.rf-amount { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #34423b; }
+.rf-amount input { border: 1px solid var(--border, #dfe7e2); border-radius: 10px; padding: 10px 12px; font: inherit; max-width: 280px; }
+.rf-settings .tl-btn { align-self: flex-start; }
+.rf-state { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 800; background: #eef2ef; color: #4a5750; white-space: nowrap; }
+.rf-state.rewarded { background: #dcf3e5; color: #0b6b3a; }
+.rf-state.qualified { background: #fff1cf; color: #92600a; }
+.rf-state.not-applicable { background: #eef2ef; color: #7b867f; }
+@media (max-width: 640px) { .rf-settings { padding: 14px; } }

@@ -3,10 +3,12 @@ import request from "../../utils/api";
 import { when } from "./adminFormat";
 import "../../styles/deletion-requests.css";
 import { useFlash } from "../../context/ToastContext.jsx";
+import useWithdrawalPercent from "../../hooks/useWithdrawalPercent";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
 
 function DeletionRequestsPanel({ token }) {
+  const share = useWithdrawalPercent();
   const [requests, setRequests] = useState([]);
   const [status, setStatus] = useState("pending");
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ function DeletionRequestsPanel({ token }) {
     const who = item.user?.fullName || item.email;
     const text =
       action === "grant"
-        ? `Allow ${who} to withdraw ALL their savings (${money(item.savingsOwed)})? They will be able to withdraw it from the app or website now, ignoring the 40% monthly limit.`
+        ? `Allow ${who} to withdraw ALL their savings (${money(item.savingsOwed)})? They will be able to withdraw it from the app or website now, ignoring the ${share.percent}% monthly limit.`
         : `Stop ${who} from withdrawing all their savings?`;
     if (!window.confirm(text)) return;
 

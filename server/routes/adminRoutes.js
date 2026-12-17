@@ -35,6 +35,7 @@ import { requirePermission } from "../middleware/adminPermission.js";
 import { settleWithdrawal } from "../utils/withdrawalSettlement.js";
 import { uploadBufferToCloudinary } from "../utils/cloudinaryUpload.js";
 import { createNotificationAndPush } from "../utils/createNotification.js";
+import { checkReferral } from "../utils/referral.js";
 import { runAtomic } from "../utils/atomic.js";
 import { memberDeletionBlockers, deleteMemberAccount } from "../utils/memberDeletion.js";
 import AccountDeletionRequest from "../models/AccountDeletionRequest.js";
@@ -1653,6 +1654,7 @@ router.patch(
         txn.lockedAmount = approvedTxn.lockedAmount;
         txn.withdrawalAmount = approvedTxn.withdrawalAmount;
         await audit(req, "savings.approve", "SavingsTransaction", txn._id, { amount });
+        void checkReferral(txn.user);
       } else if (action === "reject") {
         const rejectedTxn = await SavingsTransaction.findOneAndUpdate(
           { _id: txn._id, status: "pending" },
@@ -1864,6 +1866,7 @@ router.patch(
         );
 
         if (updates.status === "approved") {
+          void checkReferral(app.user);
           await createNotificationAndPush({
             user: app.user,
             type: "membership",
@@ -2513,6 +2516,11 @@ router.patch(
         loan.rejectedDate = new Date();
 
         await loan.save();
+
+        // A referral reward that made this loan interest-free goes back to the member.
+        if (loan.referralWaiver) {
+          await User.updateOne({ _id: loan.user }, { $inc: { referralFreeLoans: 1 } });
+        }
 
         await createNotificationAndPush({
           user: loan.user,

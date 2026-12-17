@@ -35,6 +35,7 @@ import ManualContributionsPanel from "../components/admin/ManualContributionsPan
 import WithdrawalLimitsPanel from "../components/admin/WithdrawalLimitsPanel";
 import ChatPanel from "../components/admin/ChatPanel";
 import AnnouncementsPanel from "../components/admin/AnnouncementsPanel";
+import ReferralsPanel from "../components/admin/ReferralsPanel";
 import OverdueLoansPanel from "../components/admin/OverdueLoansPanel";
 import DailySummaryPanel from "../components/admin/DailySummaryPanel";
 import ExportPanel from "../components/admin/ExportPanel";
@@ -3856,6 +3857,9 @@ function AdminDashboard() {
 
       case "announcements":
         return <AnnouncementsPanel token={user.token} />;
+
+      case "referrals":
+        return <ReferralsPanel token={user.token} />;
 
       case "overdue":
         return <OverdueLoansPanel token={user.token} />;

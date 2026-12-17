@@ -23,7 +23,7 @@ export async function sendPushNotification(user, { title, body, data = {} }) {
     title,
     body,
     data,
-    channelId: "exclusive-default",
+    channelId: "exclusive-chime-v1",
   }));
 
   try {

@@ -4,7 +4,9 @@ import mongoose from "mongoose";
 import { protect } from "../middleware/authMiddleware.js";
 import { memberOnly } from "../middleware/membershipMiddleware.js";
 import Goal from "../models/Goal.js";
+import ReferralReward from "../models/ReferralReward.js";
 import User from "../models/User.js";
+import { getReferralSettings, rewardText } from "../utils/referral.js";
 
 /**
  * Small member features:
@@ -143,7 +145,20 @@ router.get("/referral", guard, async (req, res) => {
     }
     const joined = await User.countDocuments({ referredBy: me._id });
     const approved = await User.countDocuments({ referredBy: me._id, isApprovedMember: true });
-    res.json({ code: me.referralCode || "", joined, approved });
+    // Friends who already earned the reward, and what is on offer now.
+    const [rewarded, settings, mine] = await Promise.all([
+      ReferralReward.countDocuments({ referrer: me._id, status: "granted" }),
+      getReferralSettings(),
+      User.findById(me._id).select("referralFreeLoans membershipType").lean(),
+    ]);
+    res.json({
+      code: me.referralCode || "",
+      joined,
+      approved,
+      rewarded,
+      reward: rewardText(settings),
+      freeLoans: mine?.membershipType === "interest-free" ? 0 : Number(mine?.referralFreeLoans || 0),
+    });
   } catch (err) {
     console.error("Referral error:", err);
     res.status(500).json({ message: "Could not load your referral code." });

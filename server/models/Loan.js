@@ -74,6 +74,8 @@ const loanSchema = new mongoose.Schema(
     },
 
     // Interest rate applied to this loan
+    // True when a referral reward made this loan interest-free.
+    referralWaiver: { type: Boolean, default: false },
     interestRate: {
       type: Number,
       default: 0,

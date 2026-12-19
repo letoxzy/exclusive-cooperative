@@ -3,6 +3,8 @@ import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { getVapidPublicKey, sendWebPushToUser } from "../utils/webPush.js";
+import { isValidSoundId } from "../utils/alertSounds.js";
+import { MUTABLE_CATEGORIES } from "../utils/notificationPrefs.js";
 
 const router = express.Router();
 
@@ -12,10 +14,13 @@ router.post("/device-token", protect, async (req, res) => {
   try {
     const token = String(req.body?.token || "").trim();
     const platform = String(req.body?.platform || "").toLowerCase();
+    const rawSound = String(req.body?.soundId || "").trim();
 
     if (!token || !["ios", "android"].includes(platform)) {
       return res.status(400).json({ message: "A valid push token and platform are required." });
     }
+    // Older app versions send no sound; an unknown one is ignored, not an error.
+    const soundId = rawSound && isValidSoundId(rawSound) ? rawSound : undefined;
 
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ message: "Account not found." });
@@ -34,7 +39,14 @@ router.post("/device-token", protect, async (req, res) => {
       {
         $push: {
           pushTokens: {
-            $each: [{ token, platform, updatedAt: new Date() }],
+            $each: [
+              {
+                token,
+                platform,
+                ...(soundId ? { soundId } : {}),
+                updatedAt: new Date(),
+              },
+            ],
             $sort: { updatedAt: -1 },
             $slice: 5,
           },
@@ -46,6 +58,33 @@ router.post("/device-token", protect, async (req, res) => {
   } catch (err) {
     console.error("Device token registration error:", err);
     res.status(500).json({ message: "Failed to register notification device." });
+  }
+});
+
+// PATCH /api/notifications/device-token/sound
+// Change which alert sound this device is sent ("silent" = sound off).
+router.patch("/device-token/sound", protect, async (req, res) => {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const soundId = String(req.body?.soundId || "").trim();
+
+    if (!token || !isValidSoundId(soundId)) {
+      return res.status(400).json({ message: "A valid push token and alert sound are required." });
+    }
+
+    const result = await User.updateOne(
+      { _id: req.user._id, "pushTokens.token": token },
+      { $set: { "pushTokens.$.soundId": soundId } },
+    );
+
+    if (!result.matchedCount) {
+      return res.status(404).json({ message: "This device is not registered for notifications." });
+    }
+
+    res.json({ message: "Alert sound updated.", soundId });
+  } catch (err) {
+    console.error("Alert sound update error:", err);
+    res.status(500).json({ message: "Failed to update alert sound." });
   }
 });
 
@@ -67,6 +106,52 @@ router.delete("/device-token", protect, async (req, res) => {
   } catch (err) {
     console.error("Device token removal error:", err);
     res.status(500).json({ message: "Failed to remove notification device." });
+  }
+});
+
+// GET /api/notifications/preferences
+// Which alert groups this member receives as push notifications.
+router.get("/preferences", protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("notificationPrefs").lean();
+    const prefs = user?.notificationPrefs || {};
+    res.json({
+      transactions: prefs.transactions !== false,
+      loans: prefs.loans !== false,
+    });
+  } catch (err) {
+    console.error("Notification preferences read error:", err);
+    res.status(500).json({ message: "Failed to load notification settings." });
+  }
+});
+
+// PUT /api/notifications/preferences
+// Body: { transactions?: boolean, loans?: boolean }
+router.put("/preferences", protect, async (req, res) => {
+  try {
+    const updates = {};
+    for (const key of MUTABLE_CATEGORIES) {
+      if (req.body?.[key] !== undefined) {
+        if (typeof req.body[key] !== "boolean") {
+          return res.status(400).json({ message: `${key} must be true or false.` });
+        }
+        updates[`notificationPrefs.${key}`] = req.body[key];
+      }
+    }
+    if (!Object.keys(updates).length) {
+      return res.status(400).json({ message: "Nothing to update." });
+    }
+
+    await User.updateOne({ _id: req.user._id }, { $set: updates });
+    const user = await User.findById(req.user._id).select("notificationPrefs").lean();
+    const prefs = user?.notificationPrefs || {};
+    res.json({
+      transactions: prefs.transactions !== false,
+      loans: prefs.loans !== false,
+    });
+  } catch (err) {
+    console.error("Notification preferences update error:", err);
+    res.status(500).json({ message: "Failed to update notification settings." });
   }
 });
 

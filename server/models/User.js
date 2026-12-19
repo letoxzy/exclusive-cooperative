@@ -136,9 +136,17 @@ const userSchema = new mongoose.Schema(
       {
         token: { type: String, trim: true },
         platform: { type: String, enum: ["ios", "android"], required: true },
+        // Alert sound this device chose in the app ("silent" = sound off).
+        soundId: { type: String, trim: true },
         updatedAt: { type: Date, default: Date.now },
       },
     ],
+    // Which alert groups the member wants as push notifications.
+    // Security, membership and announcement alerts are always sent.
+    notificationPrefs: {
+      transactions: { type: Boolean, default: true },
+      loans: { type: Boolean, default: true },
+    },
     isBlocked: {
       type: Boolean,
       default: false,

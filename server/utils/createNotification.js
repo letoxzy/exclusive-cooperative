@@ -3,6 +3,7 @@ import Notification from "../models/Notification.js";
 import { sendPushNotification } from "./pushNotification.js";
 import { sendWebPushToUser } from "./webPush.js";
 import { notifyMemberBySms } from "./smsNotify.js";
+import { CATEGORY_OF_TYPE, pushAllowed } from "./notificationPrefs.js";
 
 /**
  * Create the persistent in-app notification and send the same event
@@ -36,7 +37,18 @@ export async function createNotificationAndPush({
         ? user
         : await User.findById(user).select("pushTokens email fullName");
 
-    if (member) {
+    // The in-app notification above is always kept; this only decides whether
+    // the phone is also alerted. Read the preference fresh so a partially
+    // loaded user object can never skip it.
+    let wantsPush = true;
+    if (member && CATEGORY_OF_TYPE[type]) {
+      const prefsDoc = await User.findById(member._id || user)
+        .select("notificationPrefs")
+        .lean();
+      wantsPush = pushAllowed(prefsDoc?.notificationPrefs, type);
+    }
+
+    if (member && wantsPush) {
       await sendPushNotification(member, {
         title,
         body: message,

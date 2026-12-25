@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import "../styles/login.css";
 import "../styles/verify-login.css";
 import { useFlash } from "../context/ToastContext.jsx";
+import { maskEmail } from "../utils/maskContact";
 
 const LENGTH = 6;
 
@@ -166,7 +167,7 @@ function VerifyLogin() {
         <h1>Check your email</h1>
         <p className="auth-sub">
           Enter the {LENGTH}-digit verification code we sent to{" "}
-          <strong>{pending.email}</strong>. It expires in {expiryMinutes}{" "}
+          <strong>{maskEmail(pending.email)}</strong>. It expires in {expiryMinutes}{" "}
           minutes.
         </p>
 

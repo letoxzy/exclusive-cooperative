@@ -13,6 +13,7 @@ import request from "../utils/api";
 import "../styles/profile.css";
 import "../styles/settings.css";
 import { useFlash } from "../context/ToastContext.jsx";
+import { maskEmail } from "../utils/maskContact";
 
 const EMPTY_MEMBERSHIP = {
   fullName: "",
@@ -286,7 +287,7 @@ function Profile() {
           <h1>{user?.fullName || "Member"}</h1>
 
           <p className="profile-meta">
-            {user?.email || "—"}
+            {maskEmail(user?.email) || "—"}
             <span>•</span>
             Member since {memberSince}
           </p>
@@ -473,7 +474,7 @@ function Profile() {
 
           <div className="account-info-item">
             <span>Email Address</span>
-            <strong>{user?.email || "—"}</strong>
+            <strong>{maskEmail(user?.email) || "—"}</strong>
           </div>
 
           <div className="account-info-item">

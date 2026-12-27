@@ -713,7 +713,7 @@ function Dashboard() {
       ====================================== */}
 
       <div className="dashboard-layout">
-        <aside className="dashboard-side" aria-label="Savings actions">
+        <aside id="savings" className="dashboard-side" aria-label="Savings actions">
           {/* =====================================
           TOP UP SAVINGS
       ====================================== */}
@@ -807,7 +807,7 @@ function Dashboard() {
           </section>
         </aside>
 
-        <div className="dashboard-main">
+        <div id="loan" className="dashboard-main">
           {/* =====================================
           LOAN SECTION
       ====================================== */}

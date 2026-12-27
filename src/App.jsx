@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
+import MemberLayout from "./components/MemberLayout";
 import PushPrompt from "./components/PushPrompt";
 import InstallPrompt from "./components/InstallPrompt";
 import ServiceUnavailableModal from "./components/ServiceUnavailableModal";
@@ -37,21 +38,40 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DownloadApp = lazy(() => import("./pages/DownloadApp"));
 
+const MEMBER_PATHS = [
+  "/dashboard",
+  "/profile",
+  "/settings",
+  "/withdrawals",
+  "/membership",
+  "/loans/apply",
+  "/loans/apply-full",
+  "/payment-callback",
+];
+
 function App() {
   const location = useLocation();
 
   // Admin has its own completely separate layout.
   const isAdminPage = location.pathname.startsWith("/admin");
 
+  // Signed-in member pages use the left-sidebar layout instead of the website
+  // navbar and footer (see MemberLayout).
+  const isMemberPage = MEMBER_PATHS.some(
+    (path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
+  );
+  const hasSiteChrome = !isAdminPage && !isMemberPage;
+
   return (
     <>
-      {!isAdminPage && <Navbar />}
+      {hasSiteChrome && <Navbar />}
 
       <PushPrompt />
       <InstallPrompt />
       <ServiceUnavailableModal />
 
-      <div className={!isAdminPage ? "site-content" : ""}>
+      <div className={hasSiteChrome ? "site-content" : ""}>
         <Suspense
           fallback={
             <div className="page-loading">
@@ -66,45 +86,13 @@ function App() {
 
             <Route path="/gallery" element={<Gallery />} />
 
-            <Route
-              path="/membership"
-              element={
-                <ProtectedRoute>
-                  <Membership />
-                </ProtectedRoute>
-              }
-            />
 
-            <Route
-              path="/membership/payment-callback"
-              element={
-                <ProtectedRoute>
-                  <MembershipPaymentCallback />
-                </ProtectedRoute>
-              }
-            />
 
             <Route path="/savings" element={<Savings />} />
 
             <Route path="/loans" element={<Loans />} />
 
-            <Route
-              path="/loans/apply"
-              element={
-                <ProtectedRoute>
-                  <LoanApplication />
-                </ProtectedRoute>
-              }
-            />
 
-            <Route
-              path="/loans/apply-full"
-              element={
-                <ProtectedRoute>
-                  <FullLoanApplication />
-                </ProtectedRoute>
-              }
-            />
 
             <Route path="/contact" element={<Contact />} />
 
@@ -124,32 +112,28 @@ function App() {
 
             <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
 
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
 
+
+
+            {/* Signed-in member pages share the sidebar layout. */}
             <Route
-              path="/settings"
               element={
                 <ProtectedRoute>
-                  <Settings />
+                  <MemberLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route path="/membership" element={<Membership />} />
+              <Route path="/membership/payment-callback" element={<MembershipPaymentCallback />} />
+              <Route path="/loans/apply" element={<LoanApplication />} />
+              <Route path="/loans/apply-full" element={<FullLoanApplication />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/withdrawals" element={<Withdrawals />} />
+              <Route path="/payment-callback" element={<PaymentCallback />} />
+            </Route>
 
             <Route
               path="/change-password"
@@ -160,23 +144,7 @@ function App() {
               }
             />
 
-            <Route
-              path="/withdrawals"
-              element={
-                <ProtectedRoute>
-                  <Withdrawals />
-                </ProtectedRoute>
-              }
-            />
 
-            <Route
-              path="/payment-callback"
-              element={
-                <ProtectedRoute>
-                  <PaymentCallback />
-                </ProtectedRoute>
-              }
-            />
 
             <Route
               path="/admin"
@@ -190,7 +158,7 @@ function App() {
         </Suspense>
       </div>
 
-      {!isAdminPage && <Footer />}
+      {hasSiteChrome && <Footer />}
     </>
   );
 }

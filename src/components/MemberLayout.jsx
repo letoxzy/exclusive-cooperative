@@ -18,6 +18,7 @@ import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 import useMemberSidebar from "../hooks/useMemberSidebar";
 import MemberNotifications from "./MemberNotifications";
+import ChatPopup from "./ChatPopup";
 import "../styles/member-layout.css";
 
 /*
@@ -193,6 +194,8 @@ function MemberLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ChatPopup />
     </div>
   );
 }

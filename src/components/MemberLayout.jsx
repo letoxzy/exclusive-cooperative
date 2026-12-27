@@ -21,41 +21,32 @@ import MemberNotifications from "./MemberNotifications";
 import ChatPopup from "./ChatPopup";
 import "../styles/member-layout.css";
 
-/*
- * Savings and Loans are sections of the dashboard page, so they link to a
- * place on it (#savings / #loan). Everything else is its own page.
- */
 const MENU = [
   { label: "Dashboard", to: "/dashboard", icon: FaThLarge, match: "home" },
-  { label: "Savings", to: "/dashboard#savings", icon: FaPiggyBank, match: "savings" },
-  { label: "Loans", to: "/dashboard#loan", icon: FaHandHoldingUsd, match: "loan" },
+  { label: "Savings", to: "/dashboard/savings", icon: FaPiggyBank, match: "savings" },
+  { label: "Loans", to: "/dashboard/loans", icon: FaHandHoldingUsd, match: "loan" },
   { label: "Withdraw", to: "/withdrawals", icon: FaMoneyCheckAlt, match: "/withdrawals" },
   { label: "Membership", to: "/membership", icon: FaIdCard, match: "/membership" },
   { label: "Profile", to: "/profile", icon: FaUser, match: "/profile" },
   { label: "Settings", to: "/settings", icon: FaCog, match: "/settings" },
 ];
 
-function isActive(item, pathname, hash) {
-  if (item.match === "home") return pathname === "/dashboard" && !hash;
-  if (item.match === "savings") return pathname === "/dashboard" && hash === "#savings";
+function isActive(item, pathname) {
+  if (item.match === "home") return pathname === "/dashboard";
+  if (item.match === "savings") return pathname.startsWith("/dashboard/savings");
   if (item.match === "loan") {
-    return (
-      (pathname === "/dashboard" && hash === "#loan") ||
-      pathname.startsWith("/loans")
-    );
+    return pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans");
   }
   return pathname.startsWith(item.match);
 }
 
-function titleFor(pathname, hash) {
-  if (pathname === "/dashboard") {
-    if (hash === "#savings") return "Savings";
-    if (hash === "#loan") return "Loans";
-    return "Dashboard";
+function titleFor(pathname) {
+  if (pathname.startsWith("/dashboard/savings")) return "Savings";
+  if (pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans")) {
+    return "Loans";
   }
   if (pathname.startsWith("/withdrawals")) return "Withdraw";
   if (pathname.startsWith("/membership")) return "Membership";
-  if (pathname.startsWith("/loans")) return "Loans";
   if (pathname.startsWith("/profile")) return "Profile";
   if (pathname.startsWith("/settings")) return "Settings";
   return "Dashboard";
@@ -76,25 +67,18 @@ function initials(name = "") {
 function MemberLayout() {
   const { user, logout } = useAuth();
   const sidebar = useMemberSidebar();
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
 
-  // Go to the top of a new page, or to the section named in the link.
+  // Every new page starts at the top.
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo(0, 0);
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
-    }, 120);
-    return () => clearTimeout(timer);
-  }, [pathname, hash]);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   // On a phone, close the menu after choosing something.
   useEffect(() => {
     sidebar.closeIfOverlay();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, hash]);
+  }, [pathname]);
 
   return (
     <div className="member-layout">
@@ -130,14 +114,8 @@ function MemberLayout() {
                 key={item.label}
                 to={item.to}
                 className={`member-nav-item ${
-                  isActive(item, pathname, hash) ? "active" : ""
+                  isActive(item, pathname) ? "active" : ""
                 }`}
-                onClick={() => {
-                  // Tapping the link you are already on should still scroll.
-                  if (item.to === `${pathname}${hash}` && !hash) {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
               >
                 <Icon className="member-nav-icon" />
                 <span>{item.label}</span>
@@ -179,7 +157,7 @@ function MemberLayout() {
             >
               <FaBars />
             </button>
-            <h1>{titleFor(pathname, hash)}</h1>
+            <h1>{titleFor(pathname)}</h1>
           </div>
 
           <div className="member-topbar-actions">

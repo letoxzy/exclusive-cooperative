@@ -248,12 +248,6 @@
   display: none;
 }
 
-.member-content .dashboard-page,
-.member-content [id="savings"],
-.member-content [id="loan"] {
-  scroll-margin-top: 84px;
-}
-
 .member-content .dashboard-refresh.dashboard-page .dashboard-side {
   top: 84px;
 }
@@ -302,5 +296,213 @@
     right: 12px;
     width: auto;
     max-width: none;
+  }
+}
+
+/* ---------- Savings / Loans pages: summary tiles ---------- */
+
+.member-content .dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.member-content .dash-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #075c3b;
+  border-top: 4px solid #c9a227;
+  color: #fff;
+  min-width: 0;
+}
+
+.member-content .dash-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+}
+
+.member-content .dash-tile-top span {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.member-content .dash-tile strong {
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.member-content .dash-tile strong.gold {
+  color: #efd36d;
+}
+
+.member-content .dash-tile small {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- Overview: quick actions ---------- */
+
+.member-content .dash-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.member-content .dash-quick-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid #dde5e0;
+  border-left: 4px solid #c9a227;
+  border-radius: 14px;
+  background: #fff;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.member-content .dash-quick-item:hover {
+  box-shadow: 0 8px 22px rgba(7, 92, 59, 0.12);
+  transform: translateY(-2px);
+}
+
+.member-content .dash-quick-item strong {
+  color: #075c3b;
+  font-size: 15px;
+}
+
+.member-content .dash-quick-item span {
+  color: #5d6979;
+  font-size: 13px;
+}
+
+/* Pages with one column: overview and loans. */
+
+.dashboard-refresh.dashboard-page .dashboard-layout.view-overview,
+.dashboard-refresh.dashboard-page .dashboard-layout.view-loans {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-refresh.dashboard-page .dashboard-layout.view-savings .dashboard-main {
+  grid-column: 1;
+}
+
+/* ---------- Loan application panel ---------- */
+
+.apply-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 2px 2px;
+}
+
+.apply-rule {
+  margin: 0;
+  color: #3b4557;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.apply-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.apply-figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #eaf3ee;
+}
+
+.apply-figures span {
+  font-size: 12px;
+  color: #5d6979;
+}
+
+.apply-figures strong {
+  font-size: 18px;
+  color: #075c3b;
+}
+
+.apply-note {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #dde5e0;
+  background: #f4f9f6;
+}
+
+.apply-note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #172033;
+  font-size: 15px;
+}
+
+.apply-note p {
+  margin: 0 0 12px;
+  color: #3b4557;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.apply-note p:last-child {
+  margin-bottom: 0;
+}
+
+.apply-note.eligible {
+  background: #e0f5ea;
+  border-color: #b7e3cb;
+}
+
+.apply-note.pending {
+  background: #fbf5dd;
+  border-color: #efd98a;
+}
+
+.apply-note.warning {
+  background: #fff4f0;
+  border-color: #f3c9bb;
+}
+
+.apply-btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 12px;
+  background: #075c3b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.apply-btn:hover {
+  background: #054a30;
+}
+
+@media (max-width: 900px) {
+  .member-content .dash-quick {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .member-content .dash-tiles {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

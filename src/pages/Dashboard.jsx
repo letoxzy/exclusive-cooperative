@@ -10,6 +10,7 @@ import { useFlash } from "../context/ToastContext.jsx";
 import CreditCelebrations from "../components/CreditCelebrations";
 import { nextStepText, reapplyState } from "../utils/membershipStatus";
 import useWithdrawalPercent from "../hooks/useWithdrawalPercent";
+import LoanApplyPanel from "../components/LoanApplyPanel";
 
 // Long amounts get a smaller font so the whole number always fits on one line.
 const figureSize = (text) => {
@@ -19,7 +20,7 @@ const figureSize = (text) => {
   return "md";
 };
 
-function Dashboard() {
+function Dashboard({ view = "overview" }) {
   const { user, logout, refreshUser } = useAuth();
   const share = useWithdrawalPercent();
 
@@ -568,6 +569,7 @@ function Dashboard() {
           DASHBOARD HEADER
       ====================================== */}
 
+      {view === "overview" && (
       <header className="dashboard-header">
         <div>
           <p className="eyebrow">Welcome back</p>
@@ -579,6 +581,7 @@ function Dashboard() {
           Log Out
         </button>
       </header>
+      )}
 
       {/* =====================================
           MEMBERSHIP MESSAGES
@@ -631,6 +634,7 @@ function Dashboard() {
           SAVINGS + LOAN ELIGIBILITY
       ====================================== */}
 
+      {view === "overview" && (
       <section
         className={`dashboard-grid ${
           [user?.shareholding, eligibleLoan, outstandingLoanAmount].some(
@@ -705,6 +709,86 @@ function Dashboard() {
           </span>
         </div>
       </section>
+      )}
+
+      {view === "savings" && (
+        <section className="dash-tiles">
+          <div className="dash-tile">
+            <div className="dash-tile-top">
+              <span>Locked Savings</span>
+              <button
+                type="button"
+                className="eye-toggle"
+                onClick={() => setShowBalances((prev) => !prev)}
+                aria-label={showBalances ? "Hide balances" : "Show balances"}
+              >
+                {showBalances ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+            <strong>{headlineText}</strong>
+            {savingsSummary && showBalances && (
+              <small>
+                Total contributed {money(savingsSummary.totalContributed)}
+                {savingsSummary.withdrawn > 0
+                  ? ` · Withdrawn ${money(savingsSummary.withdrawn)}`
+                  : ""}
+                {savingsSummary.pending > 0
+                  ? ` · Pending withdrawal ${money(savingsSummary.pending)}`
+                  : ""}
+              </small>
+            )}
+          </div>
+          <div className="dash-tile">
+            <div className="dash-tile-top">
+              <span>Shareholding</span>
+            </div>
+            <strong className="gold">{displayMoney(user?.shareholding)}</strong>
+          </div>
+        </section>
+      )}
+
+      {view === "loans" && (
+        <section className="dash-tiles">
+          <div className="dash-tile">
+            <div className="dash-tile-top">
+              <span>Loan Eligibility ({cooperativeSettings.loanMultiplier || 2}x total contributed)</span>
+              <button
+                type="button"
+                className="eye-toggle"
+                onClick={() => setShowBalances((prev) => !prev)}
+                aria-label={showBalances ? "Hide balances" : "Show balances"}
+              >
+                {showBalances ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+            <strong className="gold">{displayMoney(eligibleLoan)}</strong>
+          </div>
+          <div className="dash-tile">
+            <div className="dash-tile-top">
+              <span>Outstanding Loan</span>
+            </div>
+            <strong>{displayMoney(outstandingLoanAmount)}</strong>
+          </div>
+        </section>
+      )}
+
+      {view === "overview" && (
+        <nav className="dash-quick" aria-label="Quick actions">
+          <Link to="/dashboard/savings" className="dash-quick-item">
+            <strong>Top up savings</strong>
+            <span>Add money to your savings</span>
+          </Link>
+          <Link to="/withdrawals" className="dash-quick-item">
+            <strong>Withdraw</strong>
+            <span>Request a withdrawal</span>
+          </Link>
+          <Link to="/dashboard/loans" className="dash-quick-item">
+            <strong>Apply for a loan</strong>
+            <span>Check eligibility and apply</span>
+          </Link>
+        </nav>
+      )}
+
 
       {/* =====================================
           PAGE LAYOUT
@@ -712,8 +796,9 @@ function Dashboard() {
           transactions, deposit requests. On phones the actions come first.
       ====================================== */}
 
-      <div className="dashboard-layout">
-        <aside id="savings" className="dashboard-side" aria-label="Savings actions">
+      <div className={`dashboard-layout view-${view}`}>
+        {view === "savings" && (
+        <aside className="dashboard-side" aria-label="Savings actions">
           {/* =====================================
           TOP UP SAVINGS
       ====================================== */}
@@ -806,12 +891,15 @@ function Dashboard() {
             </div>
           </section>
         </aside>
+        )}
 
-        <div id="loan" className="dashboard-main">
+        <div className="dashboard-main">
           {/* =====================================
           LOAN SECTION
       ====================================== */}
 
+          {view === "loans" && (
+            <>
           {loanLoading ? (
             <section className="loan-card">
               <div className="loan-card-header">
@@ -1292,9 +1380,7 @@ function Dashboard() {
                 <h2 className="loan-card-title">No Active Loan</h2>
               </div>
 
-              <div className="loan-notice">
-                You currently do not have an active or pending loan.
-              </div>
+              <LoanApplyPanel />
             </section>
           )}
 
@@ -1330,10 +1416,14 @@ function Dashboard() {
             </section>
           )}
 
+            </>
+          )}
+
           {/* =====================================
           TRANSACTIONS
       ====================================== */}
 
+          {view === "overview" && (
           <section className="dash-form-card transactions-card">
             <div className="transactions-header">
               <div>
@@ -1436,11 +1526,13 @@ function Dashboard() {
               </button>
             )}
           </section>
+          )}
 
           {/* =====================================
           SAVINGS REQUESTS
       ====================================== */}
 
+          {view === "savings" && (
           <section className="dash-form-card requests-list">
             <div className="requests-header">
               <div>
@@ -1493,6 +1585,7 @@ function Dashboard() {
               </button>
             )}
           </section>
+          )}
         </div>
       </div>
 

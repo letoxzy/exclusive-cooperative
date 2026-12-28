@@ -234,6 +234,17 @@
   font-weight: 700;
 }
 
+.member-avatar {
+  overflow: hidden;
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .member-avatar:hover {
   background: #054a30;
 }
@@ -389,7 +400,8 @@
 /* Pages with one column: overview and loans. */
 
 .dashboard-refresh.dashboard-page .dashboard-layout.view-overview,
-.dashboard-refresh.dashboard-page .dashboard-layout.view-loans {
+.dashboard-refresh.dashboard-page .dashboard-layout.view-loans,
+.dashboard-refresh.dashboard-page .dashboard-layout.view-transactions {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -505,4 +517,38 @@
     grid-template-columns: 1fr;
     gap: 12px;
   }
+}
+
+/* ---------- Transactions page ---------- */
+
+.tx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.member-content .tx-filters .tx-filter {
+  min-height: 38px;
+  padding: 8px 18px;
+  border: 1px solid #075c3b;
+  border-radius: 999px;
+  background: #fff;
+  color: #075c3b;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.member-content .tx-filters .tx-filter.on {
+  background: #075c3b;
+  color: #fff;
+}
+
+a.transaction-view-all-btn,
+a.dashboard-list-link {
+  display: inline-block;
+  text-decoration: none;
 }

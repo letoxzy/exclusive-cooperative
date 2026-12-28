@@ -131,6 +131,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/savings" element={<Dashboard view="savings" />} />
               <Route path="/dashboard/loans" element={<Dashboard view="loans" />} />
+              <Route path="/dashboard/transactions" element={<Dashboard view="transactions" />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/withdrawals" element={<Withdrawals />} />

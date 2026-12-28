@@ -38,6 +38,7 @@ function Dashboard({ view = "overview" }) {
   useFlash(transactionsError, "error");
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [showAllTransactions, setShowAllTransactions] = useState(false);
+  const [txFilter, setTxFilter] = useState("all");
   const [showAllRequests, setShowAllRequests] = useState(false);
   const [repaymentLoading, setRepaymentLoading] = useState(false);
   const [repaymentError, setRepaymentError] = useState("");
@@ -1423,14 +1424,15 @@ function Dashboard({ view = "overview" }) {
           TRANSACTIONS
       ====================================== */}
 
-          {view === "overview" && (
+          {(view === "overview" || view === "transactions") && (
           <section className="dash-form-card transactions-card">
             <div className="transactions-header">
               <div>
-                <h2>Transactions</h2>
+                <h2>{view === "transactions" ? "All Transactions" : "Recent Transactions"}</h2>
                 <p className="dash-note">
-                  Your recent savings, loans, repayments, withdrawals, and
-                  dividends.
+                  {view === "transactions"
+                    ? "Every savings, loan, repayment, withdrawal and dividend record on your account."
+                    : "Your latest savings, loans, repayments, withdrawals, and dividends."}
                 </p>
               </div>
 
@@ -1444,18 +1446,37 @@ function Dashboard({ view = "overview" }) {
                   {transactionsLoading ? "Refreshing..." : "Refresh"}
                 </button>
 
-                {transactions.length > 5 && (
-                  <button
-                    type="button"
+                {view === "overview" && transactions.length > 0 && (
+                  <Link
+                    to="/dashboard/transactions"
                     className="transaction-view-all-btn"
-                    onClick={() => setShowAllTransactions(true)}
                   >
                     View All
-                  </button>
+                  </Link>
                 )}
               </div>
             </div>
 
+
+            {view === "transactions" && (
+              <div className="tx-filters" role="group" aria-label="Filter transactions">
+                {[
+                  ["all", "All"],
+                  ["credit", "Money in"],
+                  ["debit", "Money out"],
+                ].map(([key, label]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    className={`tx-filter ${txFilter === key ? "on" : ""}`}
+                    aria-pressed={txFilter === key}
+                    onClick={() => setTxFilter(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {transactionsLoading ? (
               <p className="dash-note">Loading your transactions...</p>
@@ -1473,7 +1494,16 @@ function Dashboard({ view = "overview" }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.slice(0, 5).map((transaction) => (
+                    {(view === "transactions"
+                      ? transactions.filter((item) =>
+                          txFilter === "all"
+                            ? true
+                            : txFilter === "debit"
+                              ? item.direction === "debit"
+                              : item.direction !== "debit",
+                        )
+                      : transactions.slice(0, 5)
+                    ).map((transaction) => (
                       <tr
                         key={transaction.id}
                         className="transaction-clickable-row"
@@ -1516,14 +1546,10 @@ function Dashboard({ view = "overview" }) {
               </div>
             )}
 
-            {transactions.length > 5 && (
-              <button
-                type="button"
-                className="dashboard-list-link"
-                onClick={() => setShowAllTransactions(true)}
-              >
+            {view === "overview" && transactions.length > 0 && (
+              <Link to="/dashboard/transactions" className="dashboard-list-link">
                 View all transactions →
-              </button>
+              </Link>
             )}
           </section>
           )}

@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   FaThLarge,
   FaPiggyBank,
   FaHandHoldingUsd,
+  FaExchangeAlt,
   FaMoneyCheckAlt,
   FaIdCard,
   FaUser,
@@ -25,6 +26,7 @@ const MENU = [
   { label: "Dashboard", to: "/dashboard", icon: FaThLarge, match: "home" },
   { label: "Savings", to: "/dashboard/savings", icon: FaPiggyBank, match: "savings" },
   { label: "Loans", to: "/dashboard/loans", icon: FaHandHoldingUsd, match: "loan" },
+  { label: "Transactions", to: "/dashboard/transactions", icon: FaExchangeAlt, match: "transactions" },
   { label: "Withdraw", to: "/withdrawals", icon: FaMoneyCheckAlt, match: "/withdrawals" },
   { label: "Membership", to: "/membership", icon: FaIdCard, match: "/membership" },
   { label: "Profile", to: "/profile", icon: FaUser, match: "/profile" },
@@ -33,6 +35,7 @@ const MENU = [
 
 function isActive(item, pathname) {
   if (item.match === "home") return pathname === "/dashboard";
+  if (item.match === "transactions") return pathname.startsWith("/dashboard/transactions");
   if (item.match === "savings") return pathname.startsWith("/dashboard/savings");
   if (item.match === "loan") {
     return pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans");
@@ -41,6 +44,7 @@ function isActive(item, pathname) {
 }
 
 function titleFor(pathname) {
+  if (pathname.startsWith("/dashboard/transactions")) return "Transactions";
   if (pathname.startsWith("/dashboard/savings")) return "Savings";
   if (pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans")) {
     return "Loans";
@@ -68,6 +72,10 @@ function MemberLayout() {
   const { user, logout } = useAuth();
   const sidebar = useMemberSidebar();
   const { pathname } = useLocation();
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  // A new photo gets a fresh try.
+  useEffect(() => setPhotoFailed(false), [user?.avatarUrl]);
 
   // Every new page starts at the top.
   useEffect(() => {
@@ -163,7 +171,15 @@ function MemberLayout() {
           <div className="member-topbar-actions">
             <MemberNotifications />
             <Link to="/profile" className="member-avatar" title="Profile">
-              {initials(user?.fullName)}
+              {user?.avatarUrl && !photoFailed ? (
+                <img
+                  src={user.avatarUrl}
+                  alt=""
+                  onError={() => setPhotoFailed(true)}
+                />
+              ) : (
+                initials(user?.fullName)
+              )}
             </Link>
           </div>
         </header>

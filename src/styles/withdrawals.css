@@ -669,6 +669,10 @@
   gap: 10px;
 }
 
+.source-panel-grid {
+  margin-bottom: 18px;
+}
+
 .source-panel-grid > div {
   padding: 11px 12px;
   border-radius: 8px;

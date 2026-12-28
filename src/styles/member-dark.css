@@ -573,7 +573,7 @@ html.member-dark { color-scheme: dark; background: #1d2823; }
 html.member-dark .member-layout { color: #eaf2ee; background: #1d2823; }
 html.member-dark .dashboard-refresh.dashboard-page {
   --d-ink: #eaf2ee; --d-body: #cfe0d6; --d-muted: #a3b5ac; --d-line: #3f524a;
-  --d-card: #27342e; --d-tint: #2f3e37;
+  --d-card: #27342e; --d-tint: #2f3e37; --d-tint-2: #2f3e37;
   --d-good: #3ddc97; --d-good-bg: rgba(61,220,151,.14);
   --d-warn: #f5c542; --d-warn-bg: rgba(245,197,66,.14);
   --d-bad: #ff8a80; --d-bad-bg: rgba(255,138,128,.14);
@@ -597,3 +597,14 @@ html.member-dark ::placeholder { color: #7f9288; }
 html.member-dark .member-content input::-webkit-calendar-picker-indicator { filter: invert(1); }
 html.member-dark .member-lang option { background: #27342e; color: #eaf2ee; }
 html.member-dark .member-sidebar-prefs .member-lang { background: #fff; color: #172033; }
+
+html.member-dark .source-panel-grid > div { background: rgba(255,255,255,.07); border-color: #3f524a; }
+html.member-dark .source-panel-grid span { color: #a3b5ac; }
+html.member-dark .source-panel-grid strong { color: #3ddc97; }
+html.member-dark .transaction-clickable-row:hover,
+html.member-dark .transaction-clickable-row:focus-visible,
+html.member-dark .dashboard-refresh.dashboard-page .transaction-clickable-row:hover { background: #33453d; }
+html.member-dark .transaction-clickable-row:hover td,
+html.member-dark .transaction-clickable-row:hover strong { color: #eaf2ee; }
+html.member-dark .withdrawal-lock-notice { background: rgba(245,197,66,.14); border-color: rgba(245,197,66,.45); color: #f5c542; }
+html.member-dark .withdrawal-lock-notice strong { color: #ffd966; }

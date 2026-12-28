@@ -608,3 +608,25 @@ html.member-dark .transaction-clickable-row:hover td,
 html.member-dark .transaction-clickable-row:hover strong { color: #eaf2ee; }
 html.member-dark .withdrawal-lock-notice { background: rgba(245,197,66,.14); border-color: rgba(245,197,66,.45); color: #f5c542; }
 html.member-dark .withdrawal-lock-notice strong { color: #ffd966; }
+
+/* ---------- Notification bell and dropdown ---------- */
+html.member-dark .navbar-notification-btn { background: #27342e; border-color: #3f524a; color: #3ddc97; }
+html.member-dark .navbar-notification-btn:hover { background: #33453d; }
+html.member-dark .navbar-notification-btn svg { color: #3ddc97; }
+html.member-dark .navbar-notification-dropdown { background: #27342e; border: 1px solid #3f524a; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+html.member-dark .navbar-notification-header { background: #27342e; border-bottom-color: #3f524a; }
+html.member-dark .navbar-notification-header h3 { color: #eaf2ee; }
+html.member-dark .navbar-notification-header span { color: #a3b5ac; }
+html.member-dark .navbar-mark-read-btn { color: #3ddc97; background: transparent; }
+html.member-dark .navbar-notification-list { background: #27342e; }
+html.member-dark .navbar-notification-item { background: #27342e; border-bottom-color: #3f524a; }
+html.member-dark .navbar-notification-item:hover { background: #2f3e37; }
+html.member-dark .navbar-notification-item.unread { background: #2f3e37; }
+html.member-dark .navbar-notification-content strong { color: #eaf2ee; }
+html.member-dark .navbar-notification-content p { color: #b9c9c0; }
+html.member-dark .navbar-notification-content small { color: #8fa398; }
+html.member-dark .navbar-notification-empty,
+html.member-dark .navbar-notification-empty p { color: #a3b5ac; }
+html.member-dark .navbar-notification-empty span { color: #8fa398; }
+html.member-dark .navbar-notification-footer { background: #27342e; border-top-color: #3f524a; }
+html.member-dark .navbar-notification-footer a { color: #3ddc97; }

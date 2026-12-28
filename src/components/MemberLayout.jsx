@@ -5,6 +5,10 @@ import {
   FaPiggyBank,
   FaHandHoldingUsd,
   FaExchangeAlt,
+  FaBullseye,
+  FaUserFriends,
+  FaMoon,
+  FaSun,
   FaMoneyCheckAlt,
   FaIdCard,
   FaUser,
@@ -19,18 +23,23 @@ import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 import useMemberSidebar from "../hooks/useMemberSidebar";
 import MemberNotifications from "./MemberNotifications";
+import { LanguageProvider, useT } from "../context/LanguageContext";
+import { LANGUAGES } from "../i18n/member";
+import useMemberTheme from "../hooks/useMemberTheme";
 import ChatPopup from "./ChatPopup";
 import "../styles/member-layout.css";
 
 const MENU = [
-  { label: "Dashboard", to: "/dashboard", icon: FaThLarge, match: "home" },
-  { label: "Savings", to: "/dashboard/savings", icon: FaPiggyBank, match: "savings" },
-  { label: "Loans", to: "/dashboard/loans", icon: FaHandHoldingUsd, match: "loan" },
-  { label: "Transactions", to: "/dashboard/transactions", icon: FaExchangeAlt, match: "transactions" },
-  { label: "Withdraw", to: "/withdrawals", icon: FaMoneyCheckAlt, match: "/withdrawals" },
-  { label: "Membership", to: "/membership", icon: FaIdCard, match: "/membership" },
-  { label: "Profile", to: "/profile", icon: FaUser, match: "/profile" },
-  { label: "Settings", to: "/settings", icon: FaCog, match: "/settings" },
+  { key: "nav.dashboard", to: "/dashboard", icon: FaThLarge, match: "home" },
+  { key: "nav.savings", to: "/dashboard/savings", icon: FaPiggyBank, match: "savings" },
+  { key: "nav.goals", to: "/goals", icon: FaBullseye, match: "/goals" },
+  { key: "nav.loans", to: "/dashboard/loans", icon: FaHandHoldingUsd, match: "loan" },
+  { key: "nav.transactions", to: "/dashboard/transactions", icon: FaExchangeAlt, match: "transactions" },
+  { key: "nav.withdraw", to: "/withdrawals", icon: FaMoneyCheckAlt, match: "/withdrawals" },
+  { key: "nav.referrals", to: "/referrals", icon: FaUserFriends, match: "/referrals" },
+  { key: "nav.membership", to: "/membership", icon: FaIdCard, match: "/membership" },
+  { key: "nav.profile", to: "/profile", icon: FaUser, match: "/profile" },
+  { key: "nav.settings", to: "/settings", icon: FaCog, match: "/settings" },
 ];
 
 function isActive(item, pathname) {
@@ -43,17 +52,18 @@ function isActive(item, pathname) {
   return pathname.startsWith(item.match);
 }
 
-function titleFor(pathname) {
-  if (pathname.startsWith("/dashboard/transactions")) return "Transactions";
-  if (pathname.startsWith("/dashboard/savings")) return "Savings";
-  if (pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans")) {
-    return "Loans";
-  }
-  if (pathname.startsWith("/withdrawals")) return "Withdraw";
-  if (pathname.startsWith("/membership")) return "Membership";
-  if (pathname.startsWith("/profile")) return "Profile";
-  if (pathname.startsWith("/settings")) return "Settings";
-  return "Dashboard";
+function titleKey(pathname) {
+  if (pathname.startsWith("/dashboard/transactions")) return "nav.transactions";
+  if (pathname.startsWith("/dashboard/savings")) return "nav.savings";
+  if (pathname.startsWith("/dashboard/loans") || pathname.startsWith("/loans")) return "nav.loans";
+  if (pathname.startsWith("/goals")) return "nav.goals";
+  if (pathname.startsWith("/referrals")) return "nav.referrals";
+  if (pathname.startsWith("/notifications")) return "nav.notifications";
+  if (pathname.startsWith("/withdrawals")) return "nav.withdraw";
+  if (pathname.startsWith("/membership")) return "nav.membership";
+  if (pathname.startsWith("/profile")) return "nav.profile";
+  if (pathname.startsWith("/settings")) return "nav.settings";
+  return "nav.dashboard";
 }
 
 function initials(name = "") {
@@ -68,8 +78,10 @@ function initials(name = "") {
 }
 
 /** Left-sidebar layout for the signed-in member (no public navbar or footer). */
-function MemberLayout() {
+function MemberLayoutInner() {
   const { user, logout } = useAuth();
+  const { t, language, setLanguage } = useT();
+  const theme = useMemberTheme(user?.token);
   const sidebar = useMemberSidebar();
   const { pathname } = useLocation();
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -106,7 +118,7 @@ function MemberLayout() {
               type="button"
               className="member-sidebar-close"
               onClick={sidebar.close}
-              aria-label="Close menu"
+              aria-label={t("nav.close_menu")}
             >
               <FaTimes />
             </button>
@@ -114,28 +126,52 @@ function MemberLayout() {
         </div>
 
         <nav className="member-nav" aria-label="Member menu">
-          <p className="member-nav-label">MAIN MENU</p>
+          <p className="member-nav-label">{t("nav.main_menu")}</p>
           {MENU.map((item) => {
             const Icon = item.icon;
             return (
               <Link
-                key={item.label}
+                key={item.key}
                 to={item.to}
                 className={`member-nav-item ${
                   isActive(item, pathname) ? "active" : ""
                 }`}
               >
                 <Icon className="member-nav-icon" />
-                <span>{item.label}</span>
+                <span>{t(item.key)}</span>
               </Link>
             );
           })}
         </nav>
 
         <div className="member-sidebar-bottom">
+          {/* On a phone these live here, so the page title has room in the top bar. */}
+          <div className="member-sidebar-prefs">
+            <select
+              className="member-lang"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              aria-label={t("nav.language")}
+            >
+              {LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="member-theme-btn"
+              onClick={theme.toggle}
+              aria-label={theme.theme === "dark" ? t("nav.light_mode") : t("nav.dark_mode")}
+              title={theme.theme === "dark" ? t("nav.light_mode") : t("nav.dark_mode")}
+            >
+              {theme.theme === "dark" ? <FaSun /> : <FaMoon />}
+            </button>
+          </div>
           <Link to="/" className="member-nav-item">
             <FaGlobe className="member-nav-icon" />
-            <span>Visit website</span>
+            <span>{t("nav.visit_website")}</span>
           </Link>
           <button
             type="button"
@@ -143,7 +179,7 @@ function MemberLayout() {
             onClick={logout}
           >
             <FaSignOutAlt className="member-nav-icon" />
-            <span>Log out</span>
+            <span>{t("nav.log_out")}</span>
           </button>
         </div>
       </aside>
@@ -159,16 +195,38 @@ function MemberLayout() {
               type="button"
               className="member-toggle"
               onClick={sidebar.toggle}
-              aria-label={sidebar.open ? "Close menu" : "Open menu"}
+              aria-label={sidebar.open ? t("nav.close_menu") : t("nav.open_menu")}
               aria-expanded={sidebar.open}
               aria-controls="member-sidebar"
             >
               <FaBars />
             </button>
-            <h1>{titleFor(pathname)}</h1>
+            <h1>{t(titleKey(pathname))}</h1>
           </div>
 
           <div className="member-topbar-actions">
+            <select
+              className="member-lang member-lang-top"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              aria-label={t("nav.language")}
+              title={t("lang.choose")}
+            >
+              {LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="member-theme-btn member-theme-top"
+              onClick={theme.toggle}
+              aria-label={theme.theme === "dark" ? t("nav.light_mode") : t("nav.dark_mode")}
+              title={theme.theme === "dark" ? t("nav.light_mode") : t("nav.dark_mode")}
+            >
+              {theme.theme === "dark" ? <FaSun /> : <FaMoon />}
+            </button>
             <MemberNotifications />
             <Link to="/profile" className="member-avatar" title="Profile">
               {user?.avatarUrl && !photoFailed ? (
@@ -191,6 +249,16 @@ function MemberLayout() {
 
       <ChatPopup />
     </div>
+  );
+}
+
+
+/** The member area, with its own language setting. */
+function MemberLayout() {
+  return (
+    <LanguageProvider>
+      <MemberLayoutInner />
+    </LanguageProvider>
   );
 }
 

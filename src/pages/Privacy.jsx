@@ -20,6 +20,10 @@ const sections = [
       "Identity verification (KYC): BVN/NIN-related details and a selfie or liveness check, processed by our verification partner Dojah.",
       "Financial information: savings, top-ups, withdrawals, loan applications, repayments and dividends. Card payments, including the membership fee when it applies, are processed by Paystack; we do not store your card number.",
       "Device and usage information: a device identifier and device name, the app version and phone type (Android or iOS), your push notification token, and security logs such as sign-in times.",
+      "Referral information: if you register with a friend’s referral code, we record which member invited you, so the reward can be given once you are approved. A member who invited you can see how many friends joined and were approved, but not your name or details.",
+      "Chat messages and photos: what you send to the cooperative office through the chat, and the replies, are stored with your account so the office can help you and keep a record.",
+      "Savings goals: the goal names, target amounts and dates you choose to set.",
+      "Your choices: your preferred language, light or dark appearance and notification settings, saved on your account so the website and the app match.",
     ],
   },
   {
@@ -36,6 +40,7 @@ const sections = [
       "GitHub, which hosts the Android app file for download. Visiting the download page does not send us your personal data; we only read GitHub’s public total of how many times the file was downloaded.",
       "Dojah, to verify your identity.",
       "Google Firebase, to deliver push notifications.",
+      "EmailJS, which sends our emails, such as sign-in verification codes, password resets and security alerts. It receives your email address, your name and the code or message being sent.",
       "Our hosting and database providers, who process data on our behalf.",
       "Regulators, law enforcement or the courts where the law requires it.",
     ],
@@ -77,7 +82,7 @@ const sections = [
   },
   {
     h: "Changes",
-    p: ["We may update this policy. The date below shows the latest version. Last updated: Wednesday, December 2, 2026."],
+    p: ["We may update this policy. The date below shows the latest version. Last updated: Monday, December 28, 2026."],
   },
 ];
 

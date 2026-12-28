@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FaBell } from "react-icons/fa6";
+import { Link } from "react-router-dom";
+import { useT } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import request from "../utils/api";
 import "../styles/navbar.css";
@@ -19,6 +21,7 @@ function timeAgo(date) {
 /** The notification bell for the member sidebar layout. */
 function MemberNotifications() {
   const { user } = useAuth();
+  const { t } = useT();
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -105,8 +108,8 @@ function MemberNotifications() {
         <div className="navbar-notification-dropdown">
           <div className="navbar-notification-header">
             <div>
-              <h3>Notifications</h3>
-              <span>{unread} unread</span>
+              <h3>{t("notif.title")}</h3>
+              <span>{t("notif.unread", { n: unread })}</span>
             </div>
             {unread > 0 && (
               <button
@@ -114,7 +117,7 @@ function MemberNotifications() {
                 className="navbar-mark-read-btn"
                 onClick={markAll}
               >
-                Mark all read
+                {t("notif.mark_all")}
               </button>
             )}
           </div>
@@ -127,8 +130,7 @@ function MemberNotifications() {
             ) : items.length === 0 ? (
               <div className="navbar-notification-empty">
                 <FaBell />
-                <p>No notifications</p>
-                <span>You're all caught up.</span>
+                <p>{t("notif.none")}</p>
               </div>
             ) : (
               items.slice(0, 10).map((item) => (
@@ -151,11 +153,11 @@ function MemberNotifications() {
             )}
           </div>
 
-          {items.length > 10 && (
-            <div className="navbar-notification-footer">
-              Showing the 10 most recent notifications
-            </div>
-          )}
+          <div className="navbar-notification-footer">
+            <Link to="/notifications" onClick={() => setOpen(false)}>
+              {t("notif.see_all")}
+            </Link>
+          </div>
         </div>
       )}
     </div>

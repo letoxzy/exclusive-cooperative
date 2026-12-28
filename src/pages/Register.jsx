@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/register.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -47,6 +47,8 @@ function isNigerianPhone(value) {
 }
 
 function Register() {
+  // An invite link looks like /register?ref=EC12345: the code is filled in for the friend.
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -54,6 +56,7 @@ function Register() {
     dateOfBirth: "",
     password: "",
     confirmPassword: "",
+    referralCode: (searchParams.get("ref") || "").trim().toUpperCase().slice(0, 20),
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -123,6 +126,7 @@ function Register() {
         form.password,
         form.phone,
         form.dateOfBirth,
+        form.referralCode.trim().toUpperCase(),
       );
       navigate("/membership");
     } catch (err) {
@@ -302,6 +306,21 @@ function Register() {
             </div>
           </div>
 
+          <div className="form-group">
+            <label htmlFor="referralCode">Referral code (optional)</label>
+            <input
+              id="referralCode"
+              value={form.referralCode}
+              onChange={update("referralCode")}
+              maxLength={20}
+              autoComplete="off"
+              autoCapitalize="characters"
+              placeholder="e.g. EC4K7P2M"
+            />
+            <small className="field-hint">
+              Did a member invite you? Enter their code. Leave it empty if not.
+            </small>
+          </div>
 
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? "Creating account..." : "Create Account"}

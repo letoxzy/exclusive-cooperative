@@ -8,10 +8,17 @@ import {
   FaTimesCircle,
 } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
+import { useT } from "../context/LanguageContext";
 import request from "../utils/api";
 import "../styles/chat-popup.css";
 
-const TOPICS = ["Loan help", "Payment issue", "Withdrawal", "Other"];
+// The value sent to the office stays in English so staff always read the same words.
+const TOPICS = [
+  { value: "Loan help", key: "chat.topic_loan" },
+  { value: "Payment issue", key: "chat.topic_payment" },
+  { value: "Withdrawal", key: "chat.topic_withdrawal" },
+  { value: "Other", key: "chat.topic_other" },
+];
 const POLL_MS = 4000; // while the chat is open
 const UNREAD_MS = 30000; // while it is closed
 const MAX_LENGTH = 1000;
@@ -38,6 +45,7 @@ const clock = (iso) => {
  */
 function ChatPopup() {
   const { user } = useAuth();
+  const { t } = useT();
   const token = user?.token;
 
   const [open, setOpen] = useState(false);
@@ -106,16 +114,14 @@ function ChatPopup() {
         setLoadError("");
       } catch {
         if (first) {
-          setLoadError(
-            "We could not load your messages. Check your internet connection and try again.",
-          );
+          setLoadError(t("chat.load_error"));
         }
       } finally {
         busy.current = false;
         setLoading(false);
       }
     },
-    [merge, token],
+    [merge, t, token],
   );
 
   // Quietly count the office's new replies while the chat is closed.
@@ -288,11 +294,9 @@ function ChatPopup() {
           className="chat-fab"
           onClick={() => setOpen(true)}
           aria-label={
-            unread > 0
-              ? `Chat with the office, ${unread} new ${unread === 1 ? "reply" : "replies"}`
-              : "Chat with the office"
+            unread > 0 ? `${t("chat.open")} (${unread})` : t("chat.open")
           }
-          title="Chat with the office"
+          title={t("chat.open")}
         >
           <FaCommentDots />
           {unread > 0 && (
@@ -305,21 +309,21 @@ function ChatPopup() {
         <section
           className="chat-popup"
           role="dialog"
-          aria-label="Chat with the office"
+          aria-label={t("chat.open")}
         >
           <header className="chat-head">
             <div className="chat-head-icon">
               <FaCommentDots />
             </div>
             <div className="chat-head-text">
-              <strong>Exclusive Office</strong>
-              <span>Chat with the cooperative</span>
+              <strong>{t("chat.title")}</strong>
+              <span>{t("chat.subtitle")}</span>
             </div>
             <button
               type="button"
               className="chat-close"
               onClick={() => setOpen(false)}
-              aria-label="Close chat"
+              aria-label={t("chat.close")}
             >
               <FaTimes />
             </button>
@@ -336,12 +340,12 @@ function ChatPopup() {
               />
               <p>
                 {hours.assignedToName
-                  ? `${hours.assignedToName} is handling your chat. `
+                  ? `${t("chat.handling", { name: hours.assignedToName })} `
                   : ""}
                 {hours.enabled
                   ? hours.open
                     ? hours.text
-                    : `The office is closed now. ${hours.text} You can still leave a message.`
+                    : `${t("chat.office_closed")} ${hours.text}`
                   : ""}
               </p>
             </div>
@@ -365,7 +369,7 @@ function ChatPopup() {
                     refresh(true);
                   }}
                 >
-                  Try again
+                  {t("chat.try_again")}
                 </button>
               </div>
             )}
@@ -375,11 +379,8 @@ function ChatPopup() {
                 <div className="chat-welcome-icon">
                   <FaCommentDots />
                 </div>
-                <h3>How can we help?</h3>
-                <p>
-                  Write to the cooperative office. We reply during office
-                  hours, and you will get a notification when we do.
-                </p>
+                <h3>{t("chat.how_help")}</h3>
+                <p>{t("chat.welcome")}</p>
               </div>
             )}
 
@@ -412,9 +413,9 @@ function ChatPopup() {
                   {row.text && <p className="chat-body">{row.text}</p>}
                   <span className="chat-time">
                     {row.state === "sending"
-                      ? "Sending..."
+                      ? t("chat.sending")
                       : row.state === "failed"
-                        ? "Not sent. Click to retry"
+                        ? t("chat.not_sent")
                         : clock(row.createdAt)}
                   </span>
                 </div>
@@ -427,28 +428,26 @@ function ChatPopup() {
               {TOPICS.map((item) => (
                 <button
                   type="button"
-                  key={item}
-                  className={`chat-topic ${item === topic ? "on" : ""}`}
-                  aria-pressed={item === topic}
-                  onClick={() => setTopic(item === topic ? "" : item)}
+                  key={item.value}
+                  className={`chat-topic ${item.value === topic ? "on" : ""}`}
+                  aria-pressed={item.value === topic}
+                  onClick={() => setTopic(item.value === topic ? "" : item.value)}
                 >
-                  {item}
+                  {t(item.key)}
                 </button>
               ))}
             </div>
           )}
 
           {status === "closed" && (
-            <p className="chat-closed">
-              This conversation was closed. Send a message to open it again.
-            </p>
+            <p className="chat-closed">{t("chat.closed_note")}</p>
           )}
           {notice && <p className="chat-notice">{notice}</p>}
 
           {photo && (
             <div className="chat-photo-chip">
               <img src={photo.url} alt="" />
-              <span>Photo ready to send</span>
+              <span>{t("chat.photo_ready")}</span>
               <button
                 type="button"
                 onClick={() => setPhoto(null)}
@@ -471,8 +470,8 @@ function ChatPopup() {
               type="button"
               className="chat-attach"
               onClick={() => fileInput.current?.click()}
-              aria-label="Attach a photo"
-              title="Attach a photo"
+              aria-label={t("chat.attach")}
+              title={t("chat.attach")}
             >
               <FaPaperclip />
             </button>
@@ -480,7 +479,7 @@ function ChatPopup() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Type a message"
+              placeholder={t("chat.placeholder")}
               rows={1}
               maxLength={MAX_LENGTH}
             />
@@ -489,7 +488,7 @@ function ChatPopup() {
               className="chat-send"
               onClick={send}
               disabled={!canSend}
-              aria-label="Send message"
+              aria-label={t("chat.send")}
             >
               <FaPaperPlane />
             </button>

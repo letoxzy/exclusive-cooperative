@@ -11,6 +11,11 @@ import CreditCelebrations from "../components/CreditCelebrations";
 import { nextStepText, reapplyState } from "../utils/membershipStatus";
 import useWithdrawalPercent from "../hooks/useWithdrawalPercent";
 import LoanApplyPanel from "../components/LoanApplyPanel";
+import LoanCalculator from "../components/LoanCalculator";
+import ProfileCompletion from "../components/ProfileCompletion";
+import StatementTools from "../components/StatementTools";
+import { useT } from "../context/LanguageContext";
+import { printReceipt } from "../utils/statement";
 
 // Long amounts get a smaller font so the whole number always fits on one line.
 const figureSize = (text) => {
@@ -22,6 +27,7 @@ const figureSize = (text) => {
 
 function Dashboard({ view = "overview" }) {
   const { user, logout, refreshUser } = useAuth();
+  const { t } = useT();
   const share = useWithdrawalPercent();
 
   const [amount, setAmount] = useState("");
@@ -39,6 +45,14 @@ function Dashboard({ view = "overview" }) {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [showAllTransactions, setShowAllTransactions] = useState(false);
   const [txFilter, setTxFilter] = useState("all");
+  const matchesFilter = (item) =>
+    txFilter === "all"
+      ? true
+      : txFilter === "debit"
+        ? item.direction === "debit"
+        : txFilter === "dividend"
+          ? /dividend/i.test(`${item.type} ${item.description}`)
+          : item.direction !== "debit";
   const [showAllRequests, setShowAllRequests] = useState(false);
   const [repaymentLoading, setRepaymentLoading] = useState(false);
   const [repaymentError, setRepaymentError] = useState("");
@@ -573,7 +587,7 @@ function Dashboard({ view = "overview" }) {
       {view === "overview" && (
       <header className="dashboard-header">
         <div>
-          <p className="eyebrow">Welcome back</p>
+          <p className="eyebrow">{t("dash.welcome_back")}</p>
 
           <h1>{user?.fullName}</h1>
         </div>
@@ -716,7 +730,7 @@ function Dashboard({ view = "overview" }) {
         <section className="dash-tiles">
           <div className="dash-tile">
             <div className="dash-tile-top">
-              <span>Locked Savings</span>
+              <span>{t("dash.locked_savings")}</span>
               <button
                 type="button"
                 className="eye-toggle"
@@ -741,7 +755,7 @@ function Dashboard({ view = "overview" }) {
           </div>
           <div className="dash-tile">
             <div className="dash-tile-top">
-              <span>Shareholding</span>
+              <span>{t("dash.shareholding")}</span>
             </div>
             <strong className="gold">{displayMoney(user?.shareholding)}</strong>
           </div>
@@ -752,7 +766,7 @@ function Dashboard({ view = "overview" }) {
         <section className="dash-tiles">
           <div className="dash-tile">
             <div className="dash-tile-top">
-              <span>Loan Eligibility ({cooperativeSettings.loanMultiplier || 2}x total contributed)</span>
+              <span>{t("dash.loan_eligibility")} ({cooperativeSettings.loanMultiplier || 2}x)</span>
               <button
                 type="button"
                 className="eye-toggle"
@@ -766,7 +780,7 @@ function Dashboard({ view = "overview" }) {
           </div>
           <div className="dash-tile">
             <div className="dash-tile-top">
-              <span>Outstanding Loan</span>
+              <span>{t("dash.outstanding_loan")}</span>
             </div>
             <strong>{displayMoney(outstandingLoanAmount)}</strong>
           </div>
@@ -776,19 +790,21 @@ function Dashboard({ view = "overview" }) {
       {view === "overview" && (
         <nav className="dash-quick" aria-label="Quick actions">
           <Link to="/dashboard/savings" className="dash-quick-item">
-            <strong>Top up savings</strong>
-            <span>Add money to your savings</span>
+            <strong>{t("dash.top_up")}</strong>
+            <span>{t("dash.top_up_sub")}</span>
           </Link>
           <Link to="/withdrawals" className="dash-quick-item">
-            <strong>Withdraw</strong>
-            <span>Request a withdrawal</span>
+            <strong>{t("nav.withdraw")}</strong>
+            <span>{t("dash.withdraw_sub")}</span>
           </Link>
           <Link to="/dashboard/loans" className="dash-quick-item">
-            <strong>Apply for a loan</strong>
-            <span>Check eligibility and apply</span>
+            <strong>{t("dash.apply_loan")}</strong>
+            <span>{t("dash.apply_loan_sub")}</span>
           </Link>
         </nav>
       )}
+
+      {view === "overview" && <ProfileCompletion />}
 
 
       {/* =====================================
@@ -1417,6 +1433,7 @@ function Dashboard({ view = "overview" }) {
             </section>
           )}
 
+              <LoanCalculator />
             </>
           )}
 
@@ -1428,11 +1445,9 @@ function Dashboard({ view = "overview" }) {
           <section className="dash-form-card transactions-card">
             <div className="transactions-header">
               <div>
-                <h2>{view === "transactions" ? "All Transactions" : "Recent Transactions"}</h2>
+                <h2>{view === "transactions" ? t("tx.all") : t("dash.recent_tx")}</h2>
                 <p className="dash-note">
-                  {view === "transactions"
-                    ? "Every savings, loan, repayment, withdrawal and dividend record on your account."
-                    : "Your latest savings, loans, repayments, withdrawals, and dividends."}
+                  {view === "transactions" ? t("tx.all_sub") : t("dash.recent_tx_sub")}
                 </p>
               </div>
 
@@ -1443,7 +1458,7 @@ function Dashboard({ view = "overview" }) {
                   onClick={loadTransactions}
                   disabled={transactionsLoading}
                 >
-                  {transactionsLoading ? "Refreshing..." : "Refresh"}
+                  {transactionsLoading ? t("tx.refreshing") : t("tx.refresh")}
                 </button>
 
                 {view === "overview" && transactions.length > 0 && (
@@ -1451,19 +1466,24 @@ function Dashboard({ view = "overview" }) {
                     to="/dashboard/transactions"
                     className="transaction-view-all-btn"
                   >
-                    View All
+                    {t("nav.transactions")}
                   </Link>
                 )}
               </div>
             </div>
 
 
+            {view === "transactions" && !transactionsLoading && transactions.length > 0 && (
+              <StatementTools transactions={transactions} />
+            )}
+
             {view === "transactions" && (
               <div className="tx-filters" role="group" aria-label="Filter transactions">
                 {[
-                  ["all", "All"],
-                  ["credit", "Money in"],
-                  ["debit", "Money out"],
+                  ["all", t("tx.filter_all")],
+                  ["credit", t("tx.filter_in")],
+                  ["debit", t("tx.filter_out")],
+                  ["dividend", t("tx.filter_dividends")],
                 ].map(([key, label]) => (
                   <button
                     type="button"
@@ -1479,29 +1499,23 @@ function Dashboard({ view = "overview" }) {
             )}
 
             {transactionsLoading ? (
-              <p className="dash-note">Loading your transactions...</p>
+              <p className="dash-note">{t("tx.loading")}</p>
             ) : transactions.length === 0 ? (
-              <p className="dash-note">No transactions recorded yet.</p>
+              <p className="dash-note">{t("tx.none")}</p>
             ) : (
               <div className="transactions-table-wrap">
                 <table className="transactions-table">
                   <thead>
                     <tr>
-                      <th>Date &amp; Time</th>
-                      <th>Description</th>
-                      <th>Status</th>
-                      <th>Amount</th>
+                      <th>{t("tx.date_time")}</th>
+                      <th>{t("tx.description")}</th>
+                      <th>{t("tx.status")}</th>
+                      <th>{t("tx.amount")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(view === "transactions"
-                      ? transactions.filter((item) =>
-                          txFilter === "all"
-                            ? true
-                            : txFilter === "debit"
-                              ? item.direction === "debit"
-                              : item.direction !== "debit",
-                        )
+                      ? transactions.filter(matchesFilter)
                       : transactions.slice(0, 5)
                     ).map((transaction) => (
                       <tr
@@ -1548,9 +1562,31 @@ function Dashboard({ view = "overview" }) {
 
             {view === "overview" && transactions.length > 0 && (
               <Link to="/dashboard/transactions" className="dashboard-list-link">
-                View all transactions →
+                {t("dash.view_all")}
               </Link>
             )}
+
+            {view === "transactions" &&
+              txFilter === "dividend" &&
+              transactions.some(matchesFilter) && (
+                <p className="dividend-total">
+                  {t("tx.dividends_total")}:{" "}
+                  <strong>
+                    {money(
+                      transactions
+                        .filter(matchesFilter)
+                        .reduce((sum, item) => sum + Number(item.amount || 0), 0),
+                    )}
+                  </strong>
+                </p>
+              )}
+
+            {view === "transactions" &&
+              !transactionsLoading &&
+              transactions.length > 0 &&
+              !transactions.some(matchesFilter) && (
+                <p className="dash-note">{t("tx.none_filter")}</p>
+              )}
           </section>
           )}
 
@@ -1694,6 +1730,18 @@ function Dashboard({ view = "overview" }) {
                 <strong>{selectedTransaction.reference || "—"}</strong>
               </div>
             </div>
+
+            <button
+              type="button"
+              className="transaction-receipt-btn"
+              onClick={() => {
+                if (!printReceipt({ tx: selectedTransaction, member: user })) {
+                  window.alert(t("tx.popup_blocked"));
+                }
+              }}
+            >
+              {t("tx.receipt")} · PDF
+            </button>
 
             <div className="transaction-support">
               <strong>Need help with this transaction?</strong>

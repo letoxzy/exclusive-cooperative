@@ -168,7 +168,7 @@ router.get("/referral", guard, async (req, res) => {
 // ---- language -----------------------------------------------------------------------
 router.patch("/me-language", guard, async (req, res) => {
   const language = String(req.body?.language || "");
-  if (!["en", "pcm", "yo"].includes(language)) return res.status(400).json({ message: "Unknown language." });
+  if (!["en", "pcm", "yo", "ha", "ig"].includes(language)) return res.status(400).json({ message: "Unknown language." });
   await User.updateOne({ _id: req.user._id }, { $set: { language } });
   res.json({ language });
 });

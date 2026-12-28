@@ -1,3 +1,4 @@
+import { sendOtpThroughAccounts } from "./emailAccounts.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
@@ -112,43 +113,19 @@ export const clearLoginOtp = (userId, nonce) =>
  *   EMAILJS_OTP_SERVICE_ID    \
  *   EMAILJS_OTP_PUBLIC_KEY     > from the account that owns the OTP template;
  *   EMAILJS_OTP_PRIVATE_KEY   /  each falls back to the EMAILJS_* value if unset
- * Template variables: {{email}} {{name}} {{code}} {{d1}}..{{d6}} {{expires_minutes}}
+ * Template variables: {{email}} {{name}} {{code}} {{expires_minutes}}
+ * More accounts can be added so the codes are shared between them: see
+ * utils/emailAccounts.js.
  */
 export async function sendLoginOtpEmail({ email, name, code }) {
-  const env = process.env;
-  const EMAILJS_SERVICE_ID = env.EMAILJS_OTP_SERVICE_ID || env.EMAILJS_SERVICE_ID;
-  const EMAILJS_PUBLIC_KEY = env.EMAILJS_OTP_PUBLIC_KEY || env.EMAILJS_PUBLIC_KEY;
-  const EMAILJS_PRIVATE_KEY = env.EMAILJS_OTP_PRIVATE_KEY || env.EMAILJS_PRIVATE_KEY;
-  const EMAILJS_OTP_TEMPLATE_ID = env.EMAILJS_OTP_TEMPLATE_ID;
-
-  if (!EMAILJS_SERVICE_ID || !EMAILJS_OTP_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-    throw new Error("Login verification email is not configured");
-  }
-
-  const body = {
-    service_id: EMAILJS_SERVICE_ID,
-    template_id: EMAILJS_OTP_TEMPLATE_ID,
-    user_id: EMAILJS_PUBLIC_KEY,
-    template_params: {
-      email,
-      name: name || "Member",
-      code,
-      // One per digit, so the email template can draw six boxes: {{d1}} ... {{d6}}
-      d1: code[0], d2: code[1], d3: code[2], d4: code[3], d5: code[4], d6: code[5],
-      expires_minutes: String(Math.round(OTP_EXPIRY_MS / 60000)),
-    },
-  };
-  if (EMAILJS_PRIVATE_KEY) body.accessToken = EMAILJS_PRIVATE_KEY;
-
-  const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+  await sendOtpThroughAccounts({
+    email,
+    name: name || "Member",
+    code,
+    // One per digit, in case a template still draws six boxes: {{d1}} ... {{d6}}
+    d1: code[0], d2: code[1], d3: code[2], d4: code[3], d5: code[4], d6: code[5],
+    expires_minutes: String(Math.round(OTP_EXPIRY_MS / 60000)),
   });
-
-  if (!response.ok) {
-    throw new Error((await response.text()) || "Unable to send verification email");
-  }
 }
 
 export const otpChallengeResponse = (email, challengeToken) => ({

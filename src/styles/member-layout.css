@@ -552,3 +552,104 @@ a.dashboard-list-link {
   display: inline-block;
   text-decoration: none;
 }
+
+/* ---------- Language and light/dark controls ---------- */
+
+.member-lang {
+  height: 38px;
+  max-width: 120px;
+  padding: 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #172033;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.member-theme-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  background: #fff;
+  color: #075c3b;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.member-theme-btn:hover,
+.member-lang:hover {
+  background: #f4f7f5;
+}
+
+.navbar-notification-footer a {
+  color: #075c3b;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.member-sidebar-prefs {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 12px;
+}
+
+.member-sidebar-prefs .member-lang {
+  flex: 1;
+  max-width: none;
+}
+
+@media (max-width: 600px) {
+  .member-lang-top,
+  .member-theme-top {
+    display: none;
+  }
+
+  .member-sidebar-prefs {
+    display: flex;
+  }
+
+  .member-topbar-actions {
+    gap: 8px;
+  }
+}
+
+/* ---------- Dark mode ----------
+   The page is inverted as a whole, then pictures and the sidebar are inverted
+   back so they keep their real colours. Colours that must look dark in the
+   inverted page are written light here (the browser flips them). */
+
+html.member-dark {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+
+html.member-dark img,
+html.member-dark video,
+html.member-dark canvas,
+html.member-dark .member-sidebar,
+html.member-dark .member-backdrop,
+html.member-dark .dashboard-grid,
+html.member-dark .dash-tile,
+html.member-dark .extra-stat,
+html.member-dark .chat-fab,
+html.member-dark .chat-head,
+html.member-dark .chat-bubble.mine,
+html.member-dark .extra-btn:not(.ghost),
+html.member-dark .calc-term.on,
+html.member-dark .tx-filter.on,
+html.member-dark .chat-topic.on,
+html.member-dark .member-avatar {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html.member-dark .dashboard-modal-backdrop,
+html.member-dark .chat-viewer {
+  background: rgba(255, 255, 255, 0.6);
+}

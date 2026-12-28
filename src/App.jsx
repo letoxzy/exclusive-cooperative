@@ -6,6 +6,9 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import MemberLayout from "./components/MemberLayout";
+import Referrals from "./pages/Referrals";
+import Goals from "./pages/Goals";
+import Notifications from "./pages/Notifications";
 import PushPrompt from "./components/PushPrompt";
 import InstallPrompt from "./components/InstallPrompt";
 import ServiceUnavailableModal from "./components/ServiceUnavailableModal";
@@ -40,6 +43,9 @@ const DownloadApp = lazy(() => import("./pages/DownloadApp"));
 
 const MEMBER_PATHS = [
   "/dashboard",
+  "/referrals",
+  "/goals",
+  "/notifications",
   "/profile",
   "/settings",
   "/withdrawals",
@@ -132,6 +138,9 @@ function App() {
               <Route path="/dashboard/savings" element={<Dashboard view="savings" />} />
               <Route path="/dashboard/loans" element={<Dashboard view="loans" />} />
               <Route path="/dashboard/transactions" element={<Dashboard view="transactions" />} />
+              <Route path="/referrals" element={<Referrals />} />
+              <Route path="/goals" element={<Goals />} />
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/withdrawals" element={<Withdrawals />} />

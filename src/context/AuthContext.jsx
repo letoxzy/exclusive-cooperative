@@ -40,10 +40,17 @@ export function AuthProvider({ children }) {
   const resendLoginCode = (challengeToken) =>
     request("/auth/login/resend", { method: "POST", body: { challengeToken } });
 
-  const register = async (fullName, email, password, phone, dateOfBirth) => {
+  const register = async (fullName, email, password, phone, dateOfBirth, referralCode = "") => {
     const data = await request("/auth/register", {
       method: "POST",
-      body: { fullName, email, password, phone, dateOfBirth },
+      body: {
+        fullName,
+        email,
+        password,
+        phone,
+        dateOfBirth,
+        ...(referralCode ? { referralCode } : {}),
+      },
     });
     setUser({ ...data, token: "cookie" });
     return data;

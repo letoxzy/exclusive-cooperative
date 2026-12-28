@@ -30,6 +30,24 @@ const sections = [
     ],
   },
   {
+    h: "Invite-a-friend rewards",
+    p: [
+      "A member may share a referral code or invite link. When someone registers with that code and is later approved as a member, the Cooperative may give the referring member a reward, such as an interest-free loan. The reward on offer is shown on the Invite friends page and may be changed or stopped by the Cooperative at any time. Rewards are not given for accounts opened in bad faith, for the same person more than once, or for accounts that are not approved.",
+    ],
+  },
+  {
+    h: "Statements, receipts and your records",
+    p: [
+      "You can download or print a statement of your transactions and a receipt for a transaction from your dashboard. They are produced from the Cooperative’s records at the time and are for your information. If a figure looks wrong, contact the office and the Cooperative’s records will be checked.",
+    ],
+  },
+  {
+    h: "Chat with the office",
+    p: [
+      "Messages and photos you send through the in-app or website chat are kept with your account so the office can help you and keep a record of what was agreed. Do not send your password, PIN or card details in chat; the office will never ask for them.",
+    ],
+  },
+  {
     h: "Dividends",
     p: ["Dividends are declared by the Cooperative from its earnings and are not guaranteed."],
   },
@@ -57,7 +75,7 @@ const sections = [
   },
   {
     h: "Contact",
-    p: ["exclusivecooperative@gmail.com, Oshodi/Isolo, Lagos. Governing law: Nigeria. Last updated: [DATE]."],
+    p: ["exclusivecooperative@gmail.com, Oshodi/Isolo, Lagos. Governing law: Nigeria. Last updated: Monday, December 28, 2026."],
   },
 ];
 

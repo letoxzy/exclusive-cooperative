@@ -44,7 +44,7 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
-    language: { type: String, enum: ["en", "pcm", "yo"], default: "en" },
+    language: { type: String, enum: ["en", "pcm", "yo", "ha", "ig"], default: "en" },
 
     savingsBalance: { type: Number, default: 0 },
     contributionFrequency: {

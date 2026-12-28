@@ -135,12 +135,6 @@ router.get("/", protect, async (req, res) => {
 // POST /api/devices/sign-out-others   { password }
 router.post("/sign-out-others", protect, async (req, res) => {
   try {
-    // The website keeps its session in a cookie that this response can not
-    // refresh, so this action is for the mobile app (Bearer token) only.
-    if (!req.headers.authorization?.startsWith("Bearer ")) {
-      return res.status(400).json({ message: "This action is available in the mobile app." });
-    }
-
     const user = await confirmPassword(req, res);
     if (!user) return;
 
@@ -166,9 +160,21 @@ router.post("/sign-out-others", protect, async (req, res) => {
     void alertSecurityChange(user._id, "other-devices-signed-out");
 
     res.setHeader("Cache-Control", "no-store");
+    const token = generateToken(user._id);
+    // The website keeps its session in a cookie, so refresh it here (same
+    // options as sign-in); the mobile app uses the token in the response.
+    if (!req.headers.authorization?.startsWith("Bearer ")) {
+      const isProduction = process.env.NODE_ENV === "production";
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: 30 * 24 * 60 * 60 * 1000,
+      });
+    }
     return res.json({
       message: "All other devices have been signed out.",
-      token: generateToken(user._id),
+      token,
     });
   } catch (err) {
     console.error("Sign out other devices error:", err);

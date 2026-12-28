@@ -145,14 +145,39 @@ function DevicesPanel() {
   const [devices, setDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [password, setPassword] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+  const toast = useToast();
   useFlash(error, "error");
 
-  useEffect(() => {
+  const load = () =>
     request("/devices")
       .then((data) => setDevices(data.devices || []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+
+  useEffect(() => {
+    load();
   }, []);
+
+  const signOutOthers = async (event) => {
+    event.preventDefault();
+    if (!password) return;
+    setSigningOut(true);
+    setError("");
+    try {
+      await request("/devices/sign-out-others", { method: "POST", body: { password } });
+      toast?.success?.("All other devices have been signed out.");
+      setPassword("");
+      setConfirming(false);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   const when = (value) => (value ? new Date(value).toLocaleString() : "Not recorded");
 
@@ -193,10 +218,42 @@ function DevicesPanel() {
         </ul>
       )}
 
-      <p className="settings-note">
-        To sign out all your other devices at once, use <strong>Settings → My
-        devices</strong> in the mobile app.
-      </p>
+      {devices.length > 1 &&
+        (confirming ? (
+          <form className="signout-others" onSubmit={signOutOthers}>
+            <p className="section-help">
+              Enter your password to sign out every other device and browser.
+              This device stays signed in.
+            </p>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Your password"
+              autoComplete="current-password"
+              autoFocus
+            />
+            <div className="signout-actions">
+              <button type="submit" className="signout-danger" disabled={signingOut || !password}>
+                {signingOut ? "Signing out..." : "Sign out other devices"}
+              </button>
+              <button
+                type="button"
+                className="signout-cancel"
+                onClick={() => {
+                  setConfirming(false);
+                  setPassword("");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="signout-danger" onClick={() => setConfirming(true)}>
+            Sign out other devices
+          </button>
+        ))}
     </section>
   );
 }

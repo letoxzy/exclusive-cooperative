@@ -620,3 +620,11 @@
     flex: 1;
   }
 }
+
+.signout-others{display:grid;gap:10px;margin-top:16px;max-width:420px}
+.signout-others input{height:44px;padding:0 12px;border:1px solid #cfd8d3;border-radius:10px;font:inherit;background:#fff}
+.signout-actions{display:flex;gap:10px;flex-wrap:wrap}
+.profile-form-card .signout-danger{margin-top:16px;height:44px;padding:0 18px;border:0;border-radius:10px;background:#b42318;color:#fff;font-weight:700;cursor:pointer}
+.signout-actions .signout-danger{margin-top:0}
+.profile-form-card .signout-danger:disabled{opacity:.6;cursor:default}
+.profile-form-card .signout-cancel{height:44px;padding:0 18px;border:1px solid #cfd8d3;border-radius:10px;background:#fff;color:#334;font-weight:600;cursor:pointer}

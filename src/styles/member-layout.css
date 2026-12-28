@@ -619,37 +619,3 @@ a.dashboard-list-link {
     gap: 8px;
   }
 }
-
-/* ---------- Dark mode ----------
-   The page is inverted as a whole, then pictures and the sidebar are inverted
-   back so they keep their real colours. Colours that must look dark in the
-   inverted page are written light here (the browser flips them). */
-
-html.member-dark {
-  filter: invert(1) hue-rotate(180deg);
-  background: #fff;
-}
-
-html.member-dark img,
-html.member-dark video,
-html.member-dark canvas,
-html.member-dark .member-sidebar,
-html.member-dark .member-backdrop,
-html.member-dark .dashboard-grid,
-html.member-dark .dash-tile,
-html.member-dark .extra-stat,
-html.member-dark .chat-fab,
-html.member-dark .chat-head,
-html.member-dark .chat-bubble.mine,
-html.member-dark .extra-btn:not(.ghost),
-html.member-dark .calc-term.on,
-html.member-dark .tx-filter.on,
-html.member-dark .chat-topic.on,
-html.member-dark .member-avatar {
-  filter: invert(1) hue-rotate(180deg);
-}
-
-html.member-dark .dashboard-modal-backdrop,
-html.member-dark .chat-viewer {
-  background: rgba(255, 255, 255, 0.6);
-}

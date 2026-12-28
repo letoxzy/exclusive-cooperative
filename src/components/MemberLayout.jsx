@@ -28,6 +28,7 @@ import { LANGUAGES } from "../i18n/member";
 import useMemberTheme from "../hooks/useMemberTheme";
 import ChatPopup from "./ChatPopup";
 import "../styles/member-layout.css";
+import "../styles/member-dark.css";
 
 const MENU = [
   { key: "nav.dashboard", to: "/dashboard", icon: FaThLarge, match: "home" },

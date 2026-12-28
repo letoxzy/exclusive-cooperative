@@ -1,0 +1,599 @@
+/* Dark mode for the member area (generated colour map + hand-set parts below). Logo, photos and green buttons keep their real colours. */
+/* dashboard */
+html.member-dark .dashboard-header h1{color:#3ddc97}
+html.member-dark .logout-btn{border:1px solid #3f524a;color:#eaf2ee}
+html.member-dark .logout-btn:hover{color:#3ddc97}
+html.member-dark .dash-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .dash-label{color:#a3b5ac}
+html.member-dark .dash-figure{color:#3ddc97}
+html.member-dark .dash-form-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .dash-form-card h2{color:#3ddc97}
+html.member-dark .dash-note{color:#a3b5ac}
+html.member-dark .dash-form-card input{border:1px solid #3f524a}
+html.member-dark .dash-form-card button:hover{color:#3ddc97}
+html.member-dark .form-error{color:#ff8a80}
+html.member-dark .form-success{color:#3ddc97}
+html.member-dark .requests-ul li{border:1px solid #3f524a}
+html.member-dark .req-date{color:#a3b5ac}
+html.member-dark .status-badge.pending{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .status-badge.approved{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .status-badge.rejected{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .method-tag{color:#a3b5ac}
+html.member-dark .membership-banner{color:#eaf2ee}
+html.member-dark .membership-banner.pending{background:rgba(245,197,66,.14)}
+html.member-dark .membership-banner.rejected{background:rgba(255,138,128,.14);border-color:rgba(255,138,128,.35)}
+html.member-dark .banner-link{color:#3ddc97}
+html.member-dark .payment-status-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .payment-status-card h2{color:#3ddc97}
+html.member-dark .payment-status-card p{color:#a3b5ac}
+html.member-dark .paystack-btn:hover{color:#3ddc97}
+html.member-dark .locked-notice{background:#2f3e37;border:1px dashed #3f524a;color:#a3b5ac}
+html.member-dark .loan-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .loan-card-title{color:#3ddc97}
+html.member-dark .loan-status.active{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .loan-status.approved{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .loan-status.pending{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .loan-status.completed{background:#364640;color:#eaf2ee}
+html.member-dark .loan-status.rejected,html.member-dark .loan-status.defaulted,html.member-dark .loan-status.cancelled{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .loan-summary-item{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .loan-summary-label{color:#a3b5ac}
+html.member-dark .loan-summary-value{color:#3ddc97}
+html.member-dark .loan-summary-value.owing{color:#ff8a80}
+html.member-dark .loan-summary-value.paid{color:#3ddc97}
+html.member-dark .loan-details{border-top:1px solid #3f524a}
+html.member-dark .loan-detail-label{color:#a3b5ac}
+html.member-dark .loan-detail-value{color:#3ddc97}
+html.member-dark .loan-notice{background:#2f3e37;color:#a3b5ac}
+html.member-dark .loan-notice strong{color:#3ddc97}
+html.member-dark .no-loan-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .no-loan-card h2{color:#3ddc97}
+html.member-dark .no-loan-card p{color:#a3b5ac}
+html.member-dark .loan-card:hover{border-color:#3f524a !important}
+html.member-dark .eye-toggle{color:#a3b5ac}
+html.member-dark .eye-toggle:hover{color:#3ddc97}
+html.member-dark .repayment-section{border-top:1px solid #3f524a}
+html.member-dark .repayment-section h3{color:#3ddc97}
+html.member-dark .repayment-form input{border:1px solid #3f524a}
+html.member-dark .repayment-form button:hover{color:#3ddc97}
+html.member-dark .quick-amount-chip{background:#2f3e37;border:1px solid #3f524a;color:#eaf2ee}
+html.member-dark .topup-form input{border:1px solid #3f524a}
+html.member-dark .topup-btn{color:#3ddc97}
+html.member-dark .transaction-refresh-btn{background:#2f3e37 !important;color:#3ddc97 !important;border:1px solid #3f524a !important}
+html.member-dark .transactions-table-wrap{border:1px solid #3f524a}
+html.member-dark .transactions-table th,html.member-dark .transactions-table td{border-bottom:1px solid #3f524a}
+html.member-dark .transactions-table th{color:#a3b5ac;background:#2f3e37}
+html.member-dark .transactions-table td span:not(.status-badge){color:#a3b5ac}
+html.member-dark .transaction-amount.credit{color:#3ddc97}
+html.member-dark .transaction-amount.debit{color:#ff8a80}
+html.member-dark .withdrawal-dashboard-copy h2{color:#3ddc97}
+html.member-dark .withdraw-dashboard-btn{color:#3ddc97}
+html.member-dark .transaction-view-all-btn,html.member-dark .dashboard-list-link{color:#3ddc97}
+html.member-dark .transaction-clickable-row:hover,html.member-dark .transaction-clickable-row:focus-visible{background:#2f3e37}
+html.member-dark .transactions-table td span:not(.status-badge){color:#a3b5ac}
+html.member-dark .request-main-info strong{color:#3ddc97}
+html.member-dark .request-type{color:#a3b5ac}
+html.member-dark .req-date{color:#a3b5ac}
+html.member-dark .req-date strong{color:#eaf2ee}
+html.member-dark .dashboard-modal{background:#27342e;border:1px solid #3f524a}
+html.member-dark .dashboard-modal-header{border-bottom:1px solid #3f524a}
+html.member-dark .dashboard-modal-header h2{color:#3ddc97}
+html.member-dark .dashboard-modal-close{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .transaction-detail-amount{background:#2f3e37;border-bottom:1px solid #3f524a}
+html.member-dark .transaction-detail-amount span{color:#a3b5ac}
+html.member-dark .transaction-detail-amount strong.credit{color:#3ddc97}
+html.member-dark .transaction-detail-amount strong.debit{color:#ff8a80}
+html.member-dark .transaction-detail-grid > div > span:first-child{color:#a3b5ac}
+html.member-dark .transaction-detail-grid strong{color:#3ddc97}
+html.member-dark .transaction-support{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .transaction-support strong{color:#3ddc97}
+html.member-dark .transaction-support p{color:#a3b5ac}
+html.member-dark .transaction-support-btn{color:#3ddc97}
+html.member-dark .loan-notice{border:1px solid #3f524a}
+html.member-dark .repayment-section{border-top:1px solid #3f524a}
+html.member-dark .repayment-section h3{color:#3ddc97}
+html.member-dark .repayment-outstanding{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .repayment-outstanding span{color:#a3b5ac}
+html.member-dark .repayment-outstanding strong{color:#3ddc97}
+html.member-dark .repayment-bank-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .repayment-bank-icon,html.member-dark .repayment-upload-icon{color:#3ddc97}
+html.member-dark .repayment-bank-label{color:#a3b5ac}
+html.member-dark .repayment-bank-content > strong{color:#3ddc97}
+html.member-dark .repayment-bank-row{border-top:1px solid #3f524a;color:#a3b5ac}
+html.member-dark .repayment-bank-row b{color:#3ddc97}
+html.member-dark .copy-account-btn{background:#2f3e37 !important;color:#3ddc97 !important;border:1px solid #3f524a !important}
+html.member-dark .repayment-field-label{color:#3ddc97}
+html.member-dark .repayment-amount-input-wrap{background:#27342e;border:1px solid #3f524a}
+html.member-dark .repayment-amount-input-wrap > span{color:#a3b5ac}
+html.member-dark .repayment-amount-input-wrap input{color:#3ddc97}
+html.member-dark .repayment-upload-card{background:#2f3e37;border:1px dashed #3f524a}
+html.member-dark .repayment-upload-card > strong{color:#3ddc97}
+html.member-dark .repayment-upload-card > p{color:#a3b5ac}
+html.member-dark .receipt-preview{border:1px solid #3f524a;background:#27342e}
+html.member-dark .receipt-file-name{color:#a3b5ac}
+html.member-dark .repayment-upload-actions button{background:#27342e !important;color:#3ddc97 !important;border:1px solid #3f524a !important}
+html.member-dark .repayment-submit-btn:hover{color:#3ddc97 !important}
+html.member-dark .repayment-history-block{border-top:1px solid #3f524a}
+html.member-dark .repayment-history-block h4{color:#3ddc97}
+html.member-dark .repay-progress-meta{color:#a3b5ac}
+html.member-dark .repay-due-card{background:rgba(61,220,151,.12);border:1px solid #3f524a;color:#3ddc97}
+html.member-dark .repay-due-card span{color:#a3b5ac}
+html.member-dark .repay-due-card.overdue{background:rgba(255,138,128,.14);border-color:rgba(255,138,128,.35);color:#ff8a80}
+html.member-dark .repay-overdue-note{color:#ff8a80}
+html.member-dark .repay-chip{background:#27342e;border:1px solid #3f524a}
+html.member-dark .repay-chip span{color:#a3b5ac}
+html.member-dark .repay-chip strong{color:#3ddc97}
+html.member-dark .repay-summary{background:#27342e;border:1px solid #3f524a}
+html.member-dark .repay-summary > div + div{border-top:1px solid #3f524a}
+html.member-dark .repay-summary span{color:#a3b5ac}
+html.member-dark .repay-summary strong{color:#3ddc97}
+html.member-dark .repay-secure-note{color:#a3b5ac}
+html.member-dark .repay-method{color:#a3b5ac}
+/* dashboard-refresh */
+html.member-dark .dashboard-refresh.dashboard-page{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-header .eyebrow{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-header h1{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .logout-btn{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .logout-btn:hover{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .membership-banner{border:1px solid rgba(245,197,66,.35)}
+html.member-dark .dashboard-refresh.dashboard-page .membership-banner.pending{border-color:rgba(245,197,66,.35)}
+html.member-dark .dashboard-refresh.dashboard-page .membership-banner.rejected{border-color:rgba(255,138,128,.35)}
+html.member-dark .dashboard-refresh.dashboard-page .banner-link{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .dash-form-card,html.member-dark .dashboard-refresh.dashboard-page .loan-card{border:1px solid #3f524a;background:#27342e}
+html.member-dark .dashboard-refresh.dashboard-page .dash-form-card h2{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .dash-note{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .locked-notice{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .status-badge{background:#2f3e37;color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .status-badge.active{background:#2f3e37;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .quick-amount-chip{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .topup-form input{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .withdraw-dashboard-btn{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .loan-card-title{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .loan-status{background:#2f3e37;color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .loan-status.active{background:#2f3e37;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .loan-summary-item{border-left:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .loan-summary-label{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .loan-summary-value{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .loan-progress-track{background:#2f3e37}
+html.member-dark .dashboard-refresh.dashboard-page .loan-progress-meta{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .loan-progress-meta strong{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .loan-detail{border-top:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .loan-detail-label{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .loan-detail-value{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .loan-notice{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .loan-notice strong{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-section{border-top:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-section h3{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-card{border:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-icon{background:#2f3e37;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-label{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-content > strong{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-row{border-top:1px solid #3f524a;color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-bank-row b{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .copy-account-btn{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-field-label{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-amount-input-wrap{border:1px solid #3f524a;background:#27342e}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-amount-input-wrap > span{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-amount-input-wrap input{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-upload-card{border:1.5px dashed #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-upload-icon{background:#2f3e37;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-upload-card > strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-upload-card > p{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-upload-actions button{background:#27342e;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .receipt-file-name{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-history-block{border-top:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .repayment-history-block h4{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .requests-ul li{border-bottom:1px solid #3f524a;color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .request-main-info strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .request-type{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .method-tag{background:#2f3e37;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .req-date{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .req-date strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-list-link{color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-refresh-btn,html.member-dark .dashboard-refresh.dashboard-page .transaction-view-all-btn{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table th{border-bottom:1px solid #3f524a;color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table td{border-bottom:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table td strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table td > span:not(.status-badge){color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-modal{background:#27342e}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-modal-header{border-bottom:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-modal-header h2{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .dashboard-modal-close{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-detail-amount span{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-detail-grid > div{border-top:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-detail-grid > div > span:first-child{color:#a3b5ac}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-detail-grid strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-support strong{color:#eaf2ee}
+html.member-dark .dashboard-refresh.dashboard-page .transaction-support p{color:#cfe0d6}
+@media (max-width: 640px){
+html.member-dark .dashboard-refresh.dashboard-page .loan-summary-item:nth-child(n + 3){border-top:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table tr{border-bottom:1px solid #3f524a}
+html.member-dark .dashboard-refresh.dashboard-page .transactions-table td:nth-child(1) strong,html.member-dark .dashboard-refresh.dashboard-page .transactions-table td:nth-child(1) span{color:#a3b5ac}
+}
+/* dashboard-balance */
+/* profile */
+html.member-dark .profile-page{color:#eaf2ee}
+html.member-dark .profile-hero h1{color:#3ddc97}
+html.member-dark .profile-meta{color:#a3b5ac}
+html.member-dark .account-status{background:rgba(130,170,255,.14);color:#3ddc97}
+html.member-dark .membership-status{border:1px solid #3f524a}
+html.member-dark .membership-status.approved{color:#3ddc97;background:rgba(61,220,151,.14)}
+html.member-dark .membership-status.pending{color:#f5c542;background:rgba(245,197,66,.14)}
+html.member-dark .membership-status.rejected{color:#ff8a80;background:rgba(255,138,128,.14)}
+html.member-dark .profile-alert.error{color:#ff8a80;background:rgba(255,138,128,.14);border:1px solid rgba(255,138,128,.35)}
+html.member-dark .profile-overview-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .profile-overview-card span{color:#a3b5ac}
+html.member-dark .profile-overview-card strong{color:#3ddc97}
+html.member-dark .profile-overview-card strong.security-ready{color:#3ddc97}
+html.member-dark .profile-overview-card strong.security-warning{color:#f5c542}
+html.member-dark .profile-form-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .section-heading-row h2{color:#3ddc97}
+html.member-dark .section-help{color:#a3b5ac}
+html.member-dark .profile-loading,html.member-dark .profile-empty{color:#a3b5ac}
+html.member-dark .profile-edit-grid label,html.member-dark .stacked-form label,html.member-dark .pin-form-grid label{color:#eaf2ee}
+html.member-dark .profile-edit-grid input,html.member-dark .profile-edit-grid textarea,html.member-dark .stacked-form input,html.member-dark .pin-form-grid input{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .profile-password-toggle:hover{color:#3ddc97}
+html.member-dark .password-strength{border:1px solid #3f524a;background:rgba(130,170,255,.14)}
+html.member-dark .strength-header{color:#a3b5ac}
+html.member-dark .strength-weak{color:#ff8a80}
+html.member-dark .strength-fair{color:#f5c542}
+html.member-dark .strength-good{color:#f5c542}
+html.member-dark .strength-strong{color:#3ddc97}
+html.member-dark .strength-bar{background:rgba(130,170,255,.14)}
+html.member-dark .password-requirements li{color:#a3b5ac}
+html.member-dark .password-requirements li.met{color:#3ddc97}
+html.member-dark .password-requirements li.met::before{color:#3ddc97}
+html.member-dark .btn-primary{color:#3ddc97}
+html.member-dark .form-note{color:#3ddc97}
+html.member-dark .form-error{color:#ff8a80}
+html.member-dark .security-section{border-top:1px solid #3f524a}
+html.member-dark .security-section-heading h3{color:#3ddc97}
+html.member-dark .security-section-heading p{color:#a3b5ac}
+html.member-dark .pin-status.enabled{color:#3ddc97;background:rgba(61,220,151,.14)}
+html.member-dark .pin-status.not-set{color:#f5c542;background:rgba(245,197,66,.14)}
+html.member-dark .security-loading{color:#a3b5ac;background:rgba(130,170,255,.14);border:1px solid #3f524a}
+html.member-dark .pin-create-box{background:rgba(130,170,255,.14);border:1px solid #3f524a}
+html.member-dark .pin-create-header strong{color:#3ddc97}
+html.member-dark .pin-create-header p{color:#a3b5ac}
+html.member-dark .pin-enabled-box{background:rgba(130,170,255,.14);border:1px solid #3f524a}
+html.member-dark .pin-success-icon{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .pin-enabled-content strong{color:#3ddc97}
+html.member-dark .pin-enabled-content p{color:#a3b5ac}
+html.member-dark .secondary-security-btn{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .secondary-security-btn:hover{background:rgba(130,170,255,.14)}
+html.member-dark .pin-change-box{border:1px solid #3f524a;background:#27342e}
+html.member-dark .pin-change-box h4{color:#3ddc97}
+html.member-dark .pin-change-box > p{color:#a3b5ac}
+html.member-dark .account-info-grid{border:1px solid #3f524a}
+html.member-dark .account-info-item{background:#27342e}
+html.member-dark .account-info-item span{color:#a3b5ac}
+html.member-dark .account-info-item strong{color:#3ddc97}
+/* settings */
+html.member-dark .icon-btn{background:#27342e;border:1px solid #3f524a;color:#3ddc97}
+html.member-dark .icon-btn:hover{background:rgba(61,220,151,.12)}
+html.member-dark .overview-link{color:#3ddc97}
+html.member-dark .quick-tile{background:#27342e;border:1px solid #3f524a;color:#eaf2ee}
+html.member-dark .quick-tile-icon{background:rgba(61,220,151,.12);color:#3ddc97}
+html.member-dark .profile-links{background:#27342e;border:1px solid #3f524a}
+html.member-dark .link-row{color:#eaf2ee;border-bottom:1px solid #3f524a}
+html.member-dark .link-row:hover{background:#2f3e37}
+html.member-dark .link-row-icon{background:rgba(61,220,151,.12);color:#3ddc97}
+html.member-dark .link-row-text small{color:#a3b5ac}
+html.member-dark .link-row-arrow{color:#a3b5ac}
+html.member-dark .link-row-danger .link-row-icon{color:#ff8a80}
+html.member-dark .link-row-danger strong{color:#ff8a80}
+html.member-dark .settings-back{color:#a3b5ac}
+html.member-dark .settings-back:hover{color:#3ddc97}
+html.member-dark .settings-header h1{color:#3ddc97}
+html.member-dark .settings-sub{color:#a3b5ac}
+html.member-dark .settings-menu{background:#27342e;border:1px solid #3f524a}
+html.member-dark .settings-menu-item{color:#eaf2ee;border-bottom:1px solid #3f524a}
+html.member-dark .settings-menu-item:hover{background:#2f3e37}
+html.member-dark .settings-menu-item.active{background:rgba(61,220,151,.12)}
+html.member-dark .settings-menu-icon{background:rgba(61,220,151,.12);color:#3ddc97}
+html.member-dark .settings-menu-text small{color:#a3b5ac}
+html.member-dark .settings-note{color:#a3b5ac}
+html.member-dark .settings-toggle-row{background:#2f3e37}
+html.member-dark .settings-toggle-row small{color:#a3b5ac}
+html.member-dark .settings-btn-secondary{background:#27342e;color:#3ddc97}
+html.member-dark .device-item{background:#2f3e37}
+html.member-dark .device-icon{background:#27342e;color:#3ddc97}
+html.member-dark .device-text small{color:#a3b5ac}
+/* withdrawals */
+html.member-dark .withdrawals-heading h1{color:#3ddc97}
+html.member-dark .withdrawals-heading p:not(.eyebrow){color:#a3b5ac}
+html.member-dark .withdrawal-alert.error{color:#ff8a80;background:rgba(255,138,128,.14);border:1px solid rgba(255,138,128,.35)}
+html.member-dark .withdrawal-alert.success{color:#3ddc97;background:rgba(61,220,151,.14);border:1px solid #3f524a}
+html.member-dark .withdrawal-balance-card,html.member-dark .withdrawal-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .withdrawal-balance-card span{color:#a3b5ac}
+html.member-dark .withdrawal-balance-card strong{color:#3ddc97}
+html.member-dark .withdrawal-balance-card.locked strong{color:#f5c542}
+html.member-dark .withdrawal-balance-card.available strong{color:#3ddc97}
+html.member-dark .withdrawal-card-header h2{color:#3ddc97}
+html.member-dark .withdrawal-rule{background:#2f3e37;border:1px solid #3f524a;color:#a3b5ac}
+html.member-dark .withdrawal-rule strong{color:#3ddc97}
+html.member-dark .withdrawal-lock-notice{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .withdrawal-lock-notice strong{color:#f5c542}
+html.member-dark .withdrawal-lock-notice > span{color:#3ddc97}
+html.member-dark .withdrawal-form label{color:#3ddc97}
+html.member-dark .withdrawal-form input,html.member-dark .withdrawal-form select{border:1px solid #3f524a;color:#eaf2ee;background:#27342e}
+html.member-dark .withdrawal-form small{color:#a3b5ac}
+html.member-dark .verify-account-btn,html.member-dark .withdraw-refresh-btn{border:1px solid #3f524a;background:#2f3e37;color:#3ddc97}
+html.member-dark .verified-account{background:rgba(61,220,151,.14);border:1px solid #3f524a}
+html.member-dark .verified-account span{color:#3ddc97}
+html.member-dark .verified-account strong{color:#3ddc97}
+html.member-dark .form-success{color:#3ddc97}
+html.member-dark .withdraw-submit-btn{color:#3ddc97}
+html.member-dark .withdrawal-empty{color:#a3b5ac}
+html.member-dark .withdrawal-history-wrap{border:1px solid #3f524a}
+html.member-dark .withdrawal-history-table th,html.member-dark .withdrawal-history-table td{border-bottom:1px solid #3f524a}
+html.member-dark .withdrawal-history-table th{color:#a3b5ac;background:#2f3e37}
+html.member-dark .withdrawal-amount{color:#ff8a80}
+html.member-dark .status-badge.processing{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .status-badge.success{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .status-badge.failed,html.member-dark .status-badge.reversed,html.member-dark .status-badge.rejected{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .withdrawal-source-badge.savings{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .withdrawal-source-badge.loan{background:rgba(180,150,255,.14);color:#c4b5fd}
+html.member-dark .withdrawal-pin-box{border:1px solid #3f524a;background:#2f3e37}
+html.member-dark .withdrawal-pin-box h3{color:#3ddc97}
+html.member-dark .bank-selector-trigger{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .bank-selector-trigger:hover{border-color:#3f524a}
+html.member-dark .bank-selector-trigger .placeholder{color:#a3b5ac}
+html.member-dark .selected-bank-name{color:#eaf2ee}
+html.member-dark .bank-chevron{color:#3ddc97}
+html.member-dark .bank-dropdown{background:#27342e;border:1px solid #3f524a}
+html.member-dark .bank-search-wrap{background:#27342e;border-bottom:1px solid #3f524a}
+html.member-dark .bank-search-input{border:1px solid #3f524a !important;background:#2f3e37 !important;color:#eaf2ee}
+html.member-dark .bank-option{color:#eaf2ee}
+html.member-dark .bank-option:hover{background:#2f3e37;color:#3ddc97}
+html.member-dark .bank-option.selected{color:#3ddc97}
+html.member-dark .bank-no-results{color:#a3b5ac}
+html.member-dark .bank-options::-webkit-scrollbar-track{background:#2f3e37}
+html.member-dark .bank-options::-webkit-scrollbar-thumb{background:rgba(130,170,255,.14)}
+html.member-dark .withdrawal-balance-card small{color:#a3b5ac}
+html.member-dark .withdrawal-balance-card.savings-card strong{color:#3ddc97}
+html.member-dark .withdrawal-balance-card.loan-card-balance strong{color:#c4b5fd}
+html.member-dark .withdrawal-balance-card.owing-card strong{color:#ff8a80}
+html.member-dark .withdrawal-source-option{border:1px solid #3f524a;background:#27342e;color:#a3b5ac}
+html.member-dark .withdrawal-source-option:hover{border-color:#3f524a}
+html.member-dark .withdrawal-source-option.active.savings{background:rgba(61,220,151,.14)}
+html.member-dark .withdrawal-source-option.active.loan{background:rgba(180,150,255,.14)}
+html.member-dark .withdrawal-source-option .source-option-title{color:#3ddc97}
+html.member-dark .withdrawal-source-option.active.savings .source-option-title{color:#3ddc97}
+html.member-dark .withdrawal-source-option.active.loan .source-option-title{color:#c4b5fd}
+html.member-dark .withdrawal-source-panel{border:1px solid #3f524a}
+html.member-dark .withdrawal-source-panel.savings-panel{background:rgba(61,220,151,.14)}
+html.member-dark .withdrawal-source-panel.loan-panel{background:rgba(180,150,255,.14)}
+html.member-dark .source-panel-header h3{color:#3ddc97}
+html.member-dark .source-panel-header > strong{color:#3ddc97}
+html.member-dark .loan-panel .source-panel-header > strong{color:#c4b5fd}
+html.member-dark .source-panel-grid > div{border:1px solid #3f524a}
+html.member-dark .source-panel-grid span{color:#a3b5ac}
+html.member-dark .source-panel-grid strong{color:#3ddc97}
+html.member-dark .loan-funds-note{border:1px solid #3f524a;background:rgba(180,150,255,.14);color:#c4b5fd}
+html.member-dark .loan-funds-note strong{color:#eaf2ee}
+html.member-dark .withdraw-receipt-btn:hover{color:#3ddc97}
+html.member-dark .receipt-unavailable{color:#a3b5ac}
+/* membership */
+html.member-dark .membership-hero h1{color:#3ddc97}
+html.member-dark .hero-sub{color:#a3b5ac}
+html.member-dark .wizard-meta{color:#a3b5ac}
+html.member-dark .tracker-index{background:#364640;color:#a3b5ac}
+html.member-dark .tracker-label{color:#a3b5ac}
+html.member-dark .tracker-item.active .tracker-label{color:#eaf2ee}
+html.member-dark .step-alert{background:rgba(255,138,128,.14);border:1px solid rgba(255,138,128,.35);color:#ff8a80}
+html.member-dark .back-btn{background:#27342e;color:#3ddc97;border:1px solid #3f524a}
+html.member-dark .form-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .form-card h2{color:#3ddc97}
+html.member-dark .section-note,html.member-dark .declaration-text{color:#a3b5ac}
+html.member-dark .declaration-text{background:#2f3e37;color:#eaf2ee}
+html.member-dark .form-group label{color:#eaf2ee}
+html.member-dark .hint{color:#a3b5ac}
+html.member-dark .form-group input,html.member-dark .form-group select,html.member-dark .form-group textarea{border:1px solid #3f524a;color:#eaf2ee;background:#27342e}
+html.member-dark .form-group input:disabled{background:#2f3e37;color:#a3b5ac}
+html.member-dark .file-name{color:#a3b5ac}
+html.member-dark .pill{border:1px solid #3f524a}
+html.member-dark .pill:has(input:checked){background:rgba(61,220,151,.12);color:#3ddc97}
+html.member-dark .pill input{color:#3ddc97}
+html.member-dark .agree-checkbox{color:#eaf2ee}
+html.member-dark .agree-checkbox input{color:#3ddc97}
+html.member-dark .form-error{color:#ff8a80}
+html.member-dark .fee-note{color:#a3b5ac}
+html.member-dark .membership-success{background:#27342e;border:1px solid #3f524a}
+html.member-dark .membership-success h2{color:#3ddc97}
+html.member-dark .membership-success p{color:#a3b5ac}
+html.member-dark .draft-bar{background:#27342e;border:1px solid #3f524a;color:#a3b5ac}
+html.member-dark .draft-save-btn{background:#27342e;color:#3ddc97}
+html.member-dark .saved-image{color:#a3b5ac}
+html.member-dark .saved-image img{border:1px solid #3f524a}
+html.member-dark .correction-note{border:1px solid rgba(255,138,128,.35);background:rgba(255,138,128,.14);color:#eaf2ee}
+/* loan-application */
+html.member-dark .loan-application-page{background:#2f3e37}
+html.member-dark .loan-application-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .loan-application-header h1{color:#3ddc97}
+html.member-dark .loan-application-header p{color:#a3b5ac}
+html.member-dark .form-group label{color:#eaf2ee}
+html.member-dark .form-group input,html.member-dark .form-group select,html.member-dark .form-group textarea{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .form-group small{color:#a3b5ac}
+html.member-dark .loan-form-notice{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .loan-form-notice strong{color:#3ddc97}
+html.member-dark .loan-form-notice p{color:#a3b5ac}
+html.member-dark .loan-form-message.error{background:rgba(255,138,128,.14);border:1px solid rgba(255,138,128,.35);color:#ff8a80}
+html.member-dark .loan-form-message.success{background:rgba(61,220,151,.14);border:1px solid #3f524a;color:#3ddc97}
+html.member-dark .loan-form-message.pending-message{background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.35);color:#f5c542}
+html.member-dark .loan-form-message.pending-message strong{color:#f5c542}
+html.member-dark .loan-form-message.pending-message p{color:#f5c542}
+html.member-dark .btn-secondary{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .btn-secondary:hover{color:#3ddc97}
+/* full-loan-application */
+html.member-dark .loan-loading-card p{color:#a3b5ac}
+html.member-dark .loan-loading-spinner{border:3px solid #3f524a}
+html.member-dark .full-loan-summary-card{border:1px solid #3f524a;background:#27342e}
+html.member-dark .full-loan-summary-card span,html.member-dark .full-loan-summary-card small{color:#a3b5ac}
+html.member-dark .full-loan-summary-card strong{color:#3ddc97}
+html.member-dark .section-heading-row > div > strong{color:#3ddc97}
+html.member-dark .full-loan-verification-card{border:1px solid #3f524a;background:#27342e}
+html.member-dark .full-loan-verification-card h2{color:#3ddc97}
+html.member-dark .full-loan-verification-card .section-heading-row p{color:#a3b5ac}
+html.member-dark .secure-pill{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .verification-step{border:1px solid #3f524a;background:#2f3e37}
+html.member-dark .verification-step-icon{background:#364640;color:#a3b5ac}
+html.member-dark .verification-step.verified{border-color:#3f524a;background:rgba(61,220,151,.14)}
+html.member-dark .verification-step strong{color:#eaf2ee}
+html.member-dark .verification-step small{color:#a3b5ac}
+html.member-dark .full-loan-security-note{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .full-loan-security-note strong{color:#3ddc97}
+html.member-dark .full-loan-security-note span{color:#a3b5ac}
+html.member-dark .full-loan-cancel,html.member-dark .full-loan-back-link{color:#a3b5ac}
+html.member-dark .full-loan-cancel:hover,html.member-dark .full-loan-back-link:hover{color:#3ddc97}
+html.member-dark .full-loan-status-icon.success{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .full-loan-status-icon.pending{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .full-loan-submission-status{border:1px solid #3f524a;background:rgba(61,220,151,.14)}
+html.member-dark .full-loan-submission-status strong{color:#3ddc97}
+html.member-dark .full-loan-submission-status span{color:#a3b5ac}
+html.member-dark .full-loan-next-step{background:#2f3e37}
+html.member-dark .full-loan-next-step strong{color:#3ddc97}
+html.member-dark .full-loan-next-step span{color:#a3b5ac}
+html.member-dark .full-loan-success-card h1,html.member-dark .full-loan-review-card h1{color:#3ddc97}
+html.member-dark .full-loan-lead{color:#a3b5ac}
+html.member-dark .full-loan-limit-card{border:1px solid #3f524a;background:#2f3e37}
+html.member-dark .full-loan-limit-card span,html.member-dark .full-loan-limit-card small{color:#a3b5ac}
+html.member-dark .full-loan-limit-card strong{color:#3ddc97}
+html.member-dark .full-loan-review-banner{background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.35)}
+html.member-dark .full-loan-review-banner strong{color:#f5c542}
+html.member-dark .full-loan-review-banner span{color:#f5c542}
+html.member-dark .full-loan-error-icon{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .kyc-widget-header{background:#27342e}
+html.member-dark .kyc-widget-card{background:#27342e}
+html.member-dark .kyc-widget-header{background:#27342e;border-bottom:1px solid #3f524a}
+html.member-dark .kyc-widget-header h2{color:#3ddc97}
+html.member-dark .kyc-widget-header p:last-child{color:#a3b5ac}
+html.member-dark .kyc-close{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .kyc-close:hover{background:#2f3e37}
+html.member-dark .kyc-widget-frame{background:#27342e}
+html.member-dark .kyc-widget-footer{background:#27342e;border-top:1px solid #3f524a}
+html.member-dark .kyc-consent{border:1px solid #3f524a;background:#2f3e37;color:#eaf2ee}
+html.member-dark .kyc-consent input{color:#3ddc97}
+html.member-dark .kyc-widget-notice{border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.14);color:#f5c542}
+/* member-extras */
+html.member-dark .extra-head h2{color:#eaf2ee}
+html.member-dark .extra-head p{color:#a3b5ac}
+html.member-dark .extra-card{background:#27342e;border:1px solid #3f524a}
+html.member-dark .extra-empty{color:#a3b5ac}
+html.member-dark .extra-label{color:#a3b5ac}
+html.member-dark .extra-text{color:#eaf2ee}
+html.member-dark .extra-note{color:#a3b5ac}
+html.member-dark .extra-error{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .extra-btn.ghost{background:#27342e;color:#3ddc97}
+html.member-dark .extra-btn.ghost:hover{background:rgba(61,220,151,.14)}
+html.member-dark .ref-code{color:#3ddc97}
+html.member-dark .extra-steps{color:#eaf2ee}
+html.member-dark .extra-form label,html.member-dark .calc-field,html.member-dark .statement-fields label{color:#eaf2ee}
+html.member-dark .extra-form input,html.member-dark .calc-field input,html.member-dark .statement-fields input{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .goal.done{border-color:#3f524a;background:rgba(61,220,151,.14)}
+html.member-dark .goal-top strong{color:#eaf2ee}
+html.member-dark .goal-delete:hover{color:#ff8a80;background:rgba(255,138,128,.14)}
+html.member-dark .goal-bar{background:#364640}
+html.member-dark .goal-meta{color:#eaf2ee}
+html.member-dark .goal-meta b{color:#3ddc97}
+html.member-dark .goal-date{color:#a3b5ac}
+html.member-dark .notif-item{border:1px solid #3f524a;background:#27342e}
+html.member-dark .notif-item.unread{background:rgba(61,220,151,.14);border-color:#3f524a}
+html.member-dark .notif-body strong{color:#eaf2ee}
+html.member-dark .notif-body span{color:#eaf2ee}
+html.member-dark .calc-title{color:#eaf2ee}
+html.member-dark .calc-term{background:#27342e;color:#3ddc97}
+html.member-dark .calc-free{background:rgba(245,197,66,.14);color:#f5c542}
+html.member-dark .calc-result > div{background:rgba(61,220,151,.14)}
+html.member-dark .calc-result span{color:#a3b5ac}
+html.member-dark .calc-result strong{color:#3ddc97}
+html.member-dark .completion-top strong{color:#eaf2ee}
+html.member-dark .completion-top span{color:#3ddc97}
+html.member-dark .completion-list li{background:#2f3e37}
+html.member-dark .completion-list li.done{background:rgba(61,220,151,.14)}
+html.member-dark .completion-check{border:2px solid #3f524a}
+html.member-dark .completion-text{color:#eaf2ee}
+html.member-dark .completion-list a{color:#3ddc97}
+html.member-dark .completion-list small{color:#a3b5ac}
+html.member-dark .statement-tools{border:1px solid #3f524a;background:rgba(61,220,151,.14)}
+html.member-dark .statement-notice{color:#ff8a80}
+html.member-dark .transaction-receipt-btn{background:#27342e;color:#3ddc97}
+html.member-dark .transaction-receipt-btn:hover{background:rgba(61,220,151,.14)}
+html.member-dark .dividend-total{color:#eaf2ee}
+html.member-dark .dividend-total strong{color:#3ddc97}
+html.member-dark .signout-others input{border:1px solid #3f524a;background:#27342e}
+html.member-dark .profile-form-card .signout-cancel{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+/* chat-popup */
+html.member-dark .chat-popup{background:#2f3e37;border:1px solid #3f524a}
+html.member-dark .chat-hours{background:rgba(61,220,151,.14);border-bottom:1px solid #3f524a}
+html.member-dark .chat-hours.closed{background:rgba(245,197,66,.14)}
+html.member-dark .chat-hours p{color:#eaf2ee}
+html.member-dark .chat-center{color:#a3b5ac}
+html.member-dark .chat-spin{color:#3ddc97}
+html.member-dark .chat-welcome-icon{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .chat-welcome h3{color:#eaf2ee}
+html.member-dark .chat-welcome p{color:#a3b5ac}
+html.member-dark .chat-bubble.theirs{background:#27342e;color:#eaf2ee;border:1px solid #3f524a}
+html.member-dark .chat-sender{color:#3ddc97}
+html.member-dark .chat-photo{background:#364640}
+html.member-dark .chat-topic{background:#27342e;color:#3ddc97}
+html.member-dark .chat-closed{color:#a3b5ac}
+html.member-dark .chat-notice{background:rgba(255,138,128,.14);color:#ff8a80}
+html.member-dark .chat-photo-chip{background:rgba(61,220,151,.14)}
+html.member-dark .chat-photo-chip button{color:#a3b5ac}
+html.member-dark .chat-composer{background:#27342e;border-top:1px solid #3f524a}
+html.member-dark .chat-attach{background:rgba(61,220,151,.14);color:#3ddc97}
+html.member-dark .chat-composer textarea{border:1px solid #3f524a;background:#2f3e37}
+/* member-layout */
+
+html.member-dark .member-topbar{background:#27342e;border-bottom:1px solid #3f524a}
+html.member-dark .member-topbar-title h1{color:#eaf2ee}
+html.member-dark .member-toggle{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .member-toggle:hover{background:#2f3e37}
+html.member-dark .member-content .dash-quick-item{border:1px solid #3f524a;background:#27342e}
+html.member-dark .member-content .dash-quick-item strong{color:#3ddc97}
+html.member-dark .member-content .dash-quick-item span{color:#a3b5ac}
+html.member-dark .apply-rule{color:#eaf2ee}
+html.member-dark .apply-figures > div{background:rgba(61,220,151,.14)}
+html.member-dark .apply-figures span{color:#a3b5ac}
+html.member-dark .apply-figures strong{color:#3ddc97}
+html.member-dark .apply-note{border:1px solid #3f524a;background:rgba(61,220,151,.14)}
+html.member-dark .apply-note strong{color:#eaf2ee}
+html.member-dark .apply-note p{color:#eaf2ee}
+html.member-dark .apply-note.eligible{background:rgba(61,220,151,.14);border-color:#3f524a}
+html.member-dark .apply-note.pending{background:rgba(245,197,66,.14);border-color:rgba(245,197,66,.35)}
+html.member-dark .apply-note.warning{background:rgba(255,138,128,.14);border-color:rgba(255,138,128,.35)}
+html.member-dark .member-content .tx-filters .tx-filter{background:#27342e;color:#3ddc97}
+html.member-dark .member-lang{border:1px solid #3f524a;background:#27342e;color:#eaf2ee}
+html.member-dark .member-theme-btn{border:1px solid #3f524a;background:#27342e;color:#3ddc97}
+html.member-dark .member-theme-btn:hover,html.member-dark .member-lang:hover{background:#2f3e37}
+html.member-dark .navbar-notification-footer a{color:#3ddc97}
+
+/* ---------- Hand-set parts ---------- */
+html.member-dark { color-scheme: dark; background: #1d2823; }
+html.member-dark .member-layout { color: #eaf2ee; background: #1d2823; }
+html.member-dark .dashboard-refresh.dashboard-page {
+  --d-ink: #eaf2ee; --d-body: #cfe0d6; --d-muted: #a3b5ac; --d-line: #3f524a;
+  --d-card: #27342e; --d-tint: #2f3e37;
+  --d-good: #3ddc97; --d-good-bg: rgba(61,220,151,.14);
+  --d-warn: #f5c542; --d-warn-bg: rgba(245,197,66,.14);
+  --d-bad: #ff8a80; --d-bad-bg: rgba(255,138,128,.14);
+  --d-gold-soft: rgba(245,197,66,.14); --d-gold-ink: #f5c542;
+}
+html.member-dark .member-content h1,
+html.member-dark .member-content h2,
+html.member-dark .member-content h3,
+html.member-dark .member-content h4,
+html.member-dark .member-content label { color: #eaf2ee; }
+html.member-dark .member-content input:not([type="checkbox"]):not([type="radio"]),
+html.member-dark .member-content select,
+html.member-dark .member-content textarea,
+html.member-dark .chat-popup input,
+html.member-dark .chat-popup textarea {
+  background: #1d2823;
+  color: #eaf2ee;
+  border-color: #3f524a;
+}
+html.member-dark ::placeholder { color: #7f9288; }
+html.member-dark .member-content input::-webkit-calendar-picker-indicator { filter: invert(1); }
+html.member-dark .member-lang option { background: #27342e; color: #eaf2ee; }
+html.member-dark .member-sidebar-prefs .member-lang { background: #fff; color: #172033; }

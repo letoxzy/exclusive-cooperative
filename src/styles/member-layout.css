@@ -84,6 +84,12 @@
 .member-nav {
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: none; /* hidden, still scrolls */
+  -ms-overflow-style: none;
+}
+
+.member-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .member-nav-label {

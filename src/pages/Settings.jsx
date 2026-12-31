@@ -269,10 +269,10 @@ function HelpPanel() {
       </div>
 
       <div className="profile-links settings-links">
-        <SettingsRow to="/contact" icon={FaHeadset} title="Help & support" sub="Contact the cooperative" />
-        <SettingsRow to="/privacy" icon={FaUserShield} title="Privacy policy" sub="How we use and protect your data" />
-        <SettingsRow to="/terms" icon={FaFileAlt} title="Terms & conditions" sub="Membership and loan terms" />
-        <SettingsRow to="/delete-account" icon={FaTrashAlt} title="Delete account" sub="Remove your account and personal details" danger />
+        <SettingsRow to="/help" icon={FaHeadset} title="Help & support" sub="Contact the cooperative" />
+        <SettingsRow to="/legal/privacy" icon={FaUserShield} title="Privacy policy" sub="How we use and protect your data" />
+        <SettingsRow to="/legal/terms" icon={FaFileAlt} title="Terms & conditions" sub="Membership and loan terms" />
+        <SettingsRow to="/settings/delete-account" icon={FaTrashAlt} title="Delete account" sub="Remove your account and personal details" danger />
       </div>
     </section>
   );

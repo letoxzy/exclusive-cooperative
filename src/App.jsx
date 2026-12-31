@@ -21,6 +21,7 @@ const Membership = lazy(() => import("./pages/Membership"));
 const Savings = lazy(() => import("./pages/Savings"));
 const Loans = lazy(() => import("./pages/Loans"));
 const Contact = lazy(() => import("./pages/Contact"));
+const MemberHelp = lazy(() => import("./pages/MemberHelp"));
 const Login = lazy(() => import("./pages/Login"));
 const VerifyLogin = lazy(() => import("./pages/VerifyLogin"));
 const Register = lazy(() => import("./pages/Register"));
@@ -48,6 +49,8 @@ const MEMBER_PATHS = [
   "/notifications",
   "/profile",
   "/settings",
+  "/help",
+  "/legal",
   "/withdrawals",
   "/membership",
   "/loans/apply",
@@ -143,6 +146,10 @@ function App() {
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/delete-account" element={<DeleteAccount embedded />} />
+              <Route path="/help" element={<MemberHelp />} />
+              <Route path="/legal/privacy" element={<Privacy embedded />} />
+              <Route path="/legal/terms" element={<Terms embedded />} />
               <Route path="/withdrawals" element={<Withdrawals />} />
               <Route path="/payment-callback" element={<PaymentCallback />} />
             </Route>

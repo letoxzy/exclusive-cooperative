@@ -63,6 +63,10 @@ function titleKey(pathname) {
   if (pathname.startsWith("/withdrawals")) return "nav.withdraw";
   if (pathname.startsWith("/membership")) return "nav.membership";
   if (pathname.startsWith("/profile")) return "nav.profile";
+  if (pathname.startsWith("/help")) return "nav.help";
+  if (pathname.startsWith("/legal/privacy")) return "nav.privacy";
+  if (pathname.startsWith("/legal/terms")) return "nav.terms";
+  if (pathname.startsWith("/settings/delete-account")) return "nav.delete";
   if (pathname.startsWith("/settings")) return "nav.settings";
   return "nav.dashboard";
 }

@@ -8,7 +8,7 @@ import { useFlash } from "../context/ToastContext.jsx";
 
 // Public page. Google Play requires a web address where anyone can ask for
 // their app account and data to be deleted without opening the app.
-function DeleteAccount() {
+function DeleteAccount({ embedded = false }) {
   const [form, setForm] = useState({ email: "", fullName: "", reason: "" });
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState("");
@@ -149,7 +149,7 @@ function DeleteAccount() {
             </li>
           </ul>
           <p>
-            Questions? <Link to="/contact">Contact us</Link> or email{" "}
+            Questions? <Link to={embedded ? "/help" : "/contact"}>Contact us</Link> or email{" "}
             <a href="mailto:exclusivecooperative@gmail.com">
               exclusivecooperative@gmail.com
             </a>

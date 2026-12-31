@@ -628,3 +628,36 @@
 .signout-actions .signout-danger{margin-top:0}
 .profile-form-card .signout-danger:disabled{opacity:.6;cursor:default}
 .profile-form-card .signout-cancel{height:44px;padding:0 18px;border:1px solid #cfd8d3;border-radius:10px;background:#fff;color:#334;font-weight:600;cursor:pointer}
+
+/* ---------- Help, Privacy, Terms inside the dashboard ---------- */
+.member-info-page { max-width: 1000px; }
+.member-back { display: inline-block; margin-bottom: 12px; color: #075c3b; font-weight: 700; text-decoration: none; }
+.member-back:hover { text-decoration: underline; }
+.member-info-card { background: #fff; border: 1px solid #dde5e0; border-radius: 16px; padding: 24px; }
+.member-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #c9a227; }
+.member-info-card h2 { margin: 0 0 6px; font-size: 26px; color: #075c3b; }
+.member-info-intro { margin: 0 0 18px; color: #5d6979; line-height: 1.6; }
+.member-info-section { padding: 16px 0; border-top: 1px solid #eef0f2; }
+.member-info-section h3 { margin: 0 0 8px; font-size: 17px; color: #172033; }
+.member-info-section p, .member-info-section li { color: #3b4557; line-height: 1.7; font-size: 15px; }
+.member-info-section ul { margin: 8px 0 0; padding-left: 20px; }
+.help-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 28px; margin-top: 8px; }
+.help-item { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid #eef0f2; }
+.help-item strong { display: block; font-size: 13px; color: #172033; margin-bottom: 2px; }
+.help-item a, .help-item span { color: #3b4557; font-size: 14px; word-break: break-word; }
+.help-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; background: #e6f3ec; color: #075c3b; display: grid; place-items: center; }
+.help-social-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+.help-socials { display: flex; gap: 10px; }
+.help-socials a { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #dde5e0; background: #fff; color: #075c3b; display: grid; place-items: center; transition: background .15s, color .15s; }
+.help-socials a:hover { background: #075c3b; color: #fff; }
+.help-links { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 14px; border-top: 1px solid #eef0f2; }
+.help-links a { color: #075c3b; font-weight: 700; font-size: 14px; }
+.help-form { display: grid; gap: 6px; }
+.help-form label { font-weight: 700; font-size: 14px; margin-top: 8px; }
+.help-form input, .help-form textarea { width: 100%; padding: 12px 14px; border: 1px solid #cfd8d3; border-radius: 10px; font: inherit; background: #fff; }
+.help-form textarea { resize: vertical; }
+.help-send { margin-top: 14px; justify-self: start; height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: #c9a227; color: #054a30; font-weight: 800; cursor: pointer; }
+.help-send:disabled { opacity: .6; cursor: default; }
+.help-sent { text-align: center; padding: 30px 10px; }
+.help-sent > span { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e0f5ea; color: #08703f; font-size: 26px; }
+@media (max-width: 760px) { .help-grid { grid-template-columns: 1fr; } .member-info-card { padding: 18px; } }

@@ -1,9 +1,41 @@
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import "../styles/contact.css";
 import "../styles/delete-account.css";
 
 // Shared layout for the Privacy Policy and Terms pages.
-export default function LegalPage({ title, intro, sections }) {
+export default function LegalPage({ title, intro, sections, embedded = false }) {
+  // Inside the member dashboard: no website hero, same cards as the rest of the dashboard.
+  if (embedded) {
+    return (
+      <div className="member-info-page">
+        <Link to="/settings#help" className="member-back">
+          ‹ Back to Settings
+        </Link>
+        <div className="member-info-card">
+          <p className="member-eyebrow">Legal</p>
+          <h2>{title}</h2>
+          <p className="member-info-intro">{intro}</p>
+          {sections.map((s) => (
+            <section className="member-info-section" key={s.h}>
+              <h3>{s.h}</h3>
+              {s.p.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+              {s.ul && (
+                <ul>
+                  {s.ul.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="contact-page delete-account-page">
       <Helmet>

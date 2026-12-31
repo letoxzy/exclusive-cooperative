@@ -283,7 +283,7 @@ function FullLoanApplication() {
             <h1>We couldn't continue</h1>
           </div>
           <div className="loan-form-message error">{pageError}</div>
-          <Link to="/loans" className="btn-secondary">Back to Loans</Link>
+          <Link to="/dashboard/loans" className="btn-secondary">Back to Loans</Link>
         </div>
       </div>
     );
@@ -308,7 +308,7 @@ function FullLoanApplication() {
           <button type="button" className="btn-primary full-loan-main-action" onClick={() => navigate("/loans/apply")}>
             Apply for a loan <span>→</span>
           </button>
-          <Link to="/loans" className="full-loan-back-link">Back to Loans</Link>
+          <Link to="/dashboard/loans" className="full-loan-back-link">Back to Loans</Link>
         </div>
       </div>
     );
@@ -338,7 +338,7 @@ function FullLoanApplication() {
             <span>You don't need to submit anything else right now. We'll notify you when the administrator makes a decision on your application.</span>
           </div>
 
-          <Link to="/loans" className="btn-primary full-width-button">Back to Loans</Link>
+          <Link to="/dashboard/loans" className="btn-primary full-width-button">Back to Loans</Link>
         </div>
       </div>
     );
@@ -373,7 +373,7 @@ function FullLoanApplication() {
             ))}
           </div>
 
-          <Link to="/loans" className="btn-secondary full-width-button">Back to Loans</Link>
+          <Link to="/dashboard/loans" className="btn-secondary full-width-button">Back to Loans</Link>
         </div>
       </div>
     );
@@ -514,7 +514,7 @@ function FullLoanApplication() {
             </button>
           )}
 
-          <Link to="/loans" className="full-loan-cancel">Cancel and return to Loans</Link>
+          <Link to="/dashboard/loans" className="full-loan-cancel">Cancel and return to Loans</Link>
         </div>
       </div>
 

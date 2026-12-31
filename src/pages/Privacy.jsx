@@ -86,12 +86,13 @@ const sections = [
   },
 ];
 
-export default function Privacy() {
+export default function Privacy({ embedded = false }) {
   return (
     <LegalPage
       title="Privacy Policy"
       intro="How Exclusive Cooperative collects, uses and protects your personal data"
       sections={sections}
+      embedded={embedded}
     />
   );
 }

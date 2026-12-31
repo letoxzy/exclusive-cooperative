@@ -1750,7 +1750,7 @@ function Dashboard({ view = "overview" }) {
                 questions.
               </p>
               <Link
-                to="/contact"
+                to="/help"
                 className="transaction-support-btn"
                 onClick={() => setSelectedTransaction(null)}
               >

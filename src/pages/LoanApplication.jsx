@@ -154,7 +154,7 @@ function LoanApplication() {
             <button
               type="button"
               className="btn-primary"
-              onClick={() => navigate("/loans")}
+              onClick={() => navigate("/dashboard/loans")}
             >
               Back to Loans
             </button>
@@ -272,7 +272,7 @@ function LoanApplication() {
             </div>
 
             <div className="loan-form-actions">
-              <Link to="/loans" className="btn-secondary">
+              <Link to="/dashboard/loans" className="btn-secondary">
                 Cancel
               </Link>
 

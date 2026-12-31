@@ -630,3 +630,17 @@ html.member-dark .navbar-notification-empty p { color: #a3b5ac; }
 html.member-dark .navbar-notification-empty span { color: #8fa398; }
 html.member-dark .navbar-notification-footer { background: #27342e; border-top-color: #3f524a; }
 html.member-dark .navbar-notification-footer a { color: #3ddc97; }
+
+/* ---------- Help, Privacy, Terms ---------- */
+html.member-dark .member-info-card { background: #27342e; border-color: #3f524a; }
+html.member-dark .member-back { color: #3ddc97; }
+html.member-dark .member-info-card h2 { color: #3ddc97; }
+html.member-dark .member-info-intro { color: #a3b5ac; }
+html.member-dark .member-info-section, html.member-dark .help-item, html.member-dark .help-links { border-top-color: #3f524a; }
+html.member-dark .member-info-section h3, html.member-dark .help-item strong { color: #eaf2ee; }
+html.member-dark .member-info-section p, html.member-dark .member-info-section li, html.member-dark .help-item a, html.member-dark .help-item span { color: #cfe0d6; }
+html.member-dark .help-ic { background: rgba(61,220,151,.14); color: #3ddc97; }
+html.member-dark .help-socials a { background: #1d2823; border-color: #3f524a; color: #3ddc97; }
+html.member-dark .help-socials a:hover { background: #3ddc97; color: #054a30; }
+html.member-dark .help-links a { color: #3ddc97; }
+html.member-dark .help-sent > span { background: rgba(61,220,151,.14); color: #3ddc97; }

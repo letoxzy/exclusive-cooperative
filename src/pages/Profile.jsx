@@ -247,7 +247,7 @@ function Profile() {
       {/* PROFILE HEADER */}
       <header className="profile-hero">
         <div className="profile-hero-actions">
-          <Link to="/contact" className="icon-btn" title="Help & support" aria-label="Help & support">
+          <Link to="/help" className="icon-btn" title="Help & support" aria-label="Help & support">
             <FaHeadset />
           </Link>
           <Link to="/settings" className="icon-btn" title="Settings" aria-label="Settings">
@@ -364,7 +364,7 @@ function Profile() {
           </span>
           <FaChevronRight className="link-row-arrow" />
         </Link>
-        <Link to="/contact" className="link-row">
+        <Link to="/help" className="link-row">
           <span className="link-row-icon"><FaHeadset /></span>
           <span className="link-row-text">
             <strong>Help &amp; support</strong>

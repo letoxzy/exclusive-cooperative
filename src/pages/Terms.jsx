@@ -79,12 +79,13 @@ const sections = [
   },
 ];
 
-export default function Terms() {
+export default function Terms({ embedded = false }) {
   return (
     <LegalPage
       title="Terms & Conditions"
       intro="The rules for using Exclusive Cooperative’s website and app"
       sections={sections}
+      embedded={embedded}
     />
   );
 }

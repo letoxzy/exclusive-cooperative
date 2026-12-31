@@ -645,3 +645,7 @@ html.member-dark .help-send { background: #c9a227; color: #054a30; }
 html.member-dark .member-content .info-main h3 { color: #3ddc97; }
 html.member-dark .member-content .member-info-section h3 { color: #eaf2ee; }
 html.member-dark .member-content .info-hero h2 { color: #fff; }
+html.member-dark .info-hero-danger { background: linear-gradient(160deg, #5b1f1b, #3a1210); border-color: #7a3a34; }
+html.member-dark .help-send-danger { background: #d92d20; color: #fff; }
+html.member-dark .member-info-section a { color: #3ddc97; }
+html.member-dark .member-content .info-main .member-info-section strong { color: #eaf2ee; }

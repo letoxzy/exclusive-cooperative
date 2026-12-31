@@ -66,81 +66,77 @@ export default function MemberHelp() {
         ‹ Back to Settings
       </Link>
 
-      <div className="member-info-card">
-        <p className="member-eyebrow">Help &amp; support</p>
-        <h2>We're here to help</h2>
-        <p className="member-info-intro">
-          Questions about your savings, loans or account? Send us a message —
-          we typically respond within 24–48 hours.
-        </p>
+      <div className="info-split">
+        <aside className="info-hero">
+          <p className="member-eyebrow light">Help &amp; support</p>
+          <h2>We're here to help</h2>
+          <p className="info-hero-text">
+            Questions about your savings, loans or account? We typically reply within 24–48 hours.
+          </p>
 
-        <div className="help-grid">
-          <div className="help-contact">
-            <div className="help-item">
-              <span className="help-ic"><MailIcon size={18} /></span>
-              <div>
-                <strong>Email</strong>
-                <a href="mailto:exclusivecooperative@gmail.com">exclusivecooperative@gmail.com</a>
-              </div>
+          <div className="hero-item">
+            <span className="hero-ic"><MailIcon size={18} /></span>
+            <div>
+              <small>Email</small>
+              <a href="mailto:exclusivecooperative@gmail.com">exclusivecooperative@gmail.com</a>
             </div>
-            <div className="help-item">
-              <span className="help-ic"><MapPinIcon size={18} /></span>
-              <div>
-                <strong>Location</strong>
-                <span>Oshodi/Isolo, Lagos</span>
-              </div>
-            </div>
-            <div className="help-item help-social-row">
-              <strong>Follow us</strong>
-              <div className="help-socials">
-                {SOCIALS.map(({ name, href, Icon }) => (
-                  <a key={name} href={href} target="_blank" rel="noreferrer" aria-label={name} title={name}>
-                    <Icon size={18} />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="help-links">
-              <Link to="/legal/privacy">Privacy policy</Link>
-              <Link to="/legal/terms">Terms &amp; conditions</Link>
-              <Link to="/settings/delete-account">Delete account</Link>
+          </div>
+          <div className="hero-item">
+            <span className="hero-ic"><MapPinIcon size={18} /></span>
+            <div>
+              <small>Location</small>
+              <strong>Oshodi/Isolo, Lagos</strong>
             </div>
           </div>
 
-          <div className="help-form-wrap">
-            {sent ? (
-              <div className="help-sent">
-                <span>✓</span>
-                <h3>Message sent</h3>
-                <p>
-                  Thanks, {form.name.split(" ")[0] || "there"} — we'll get back to you soon.
-                </p>
-                <button
-                  type="button"
-                  className="help-send"
-                  onClick={() => {
-                    setSent(false);
-                    setForm((p) => ({ ...p, message: "" }));
-                  }}
-                >
-                  Send another message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={submit} className="help-form">
-                <label htmlFor="help-name">Full name *</label>
-                <input id="help-name" type="text" required value={form.name} onChange={update("name")} />
-                <label htmlFor="help-email">Email address *</label>
-                <input id="help-email" type="email" required value={form.email} onChange={update("email")} />
-                <label htmlFor="help-message">Message *</label>
-                <textarea id="help-message" rows={5} required value={form.message} onChange={update("message")} />
-                <button type="submit" className="help-send" disabled={loading}>
-                  {loading ? "Sending..." : "Send message"}
-                </button>
-              </form>
-            )}
+          <div className="hero-socials">
+            {SOCIALS.map(({ name, href, Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noreferrer" aria-label={name} title={name}>
+                <Icon size={18} />
+              </a>
+            ))}
           </div>
-        </div>
+
+          <div className="hero-links">
+            <Link to="/legal/privacy">Privacy policy</Link>
+            <Link to="/legal/terms">Terms &amp; conditions</Link>
+            <Link to="/settings/delete-account">Delete account</Link>
+          </div>
+        </aside>
+
+        <section className="member-info-card info-main">
+          {sent ? (
+            <div className="help-sent">
+              <span>✓</span>
+              <h3>Message sent</h3>
+              <p>Thanks, {form.name.split(" ")[0] || "there"} — we'll get back to you soon.</p>
+              <button
+                type="button"
+                className="help-send"
+                onClick={() => {
+                  setSent(false);
+                  setForm((p) => ({ ...p, message: "" }));
+                }}
+              >
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="help-form">
+              <h3>Send us a message</h3>
+              <p className="member-info-intro">Your name and email are filled in for you.</p>
+              <label htmlFor="help-name">Full name *</label>
+              <input id="help-name" type="text" required value={form.name} onChange={update("name")} />
+              <label htmlFor="help-email">Email address *</label>
+              <input id="help-email" type="email" required value={form.email} onChange={update("email")} />
+              <label htmlFor="help-message">Message *</label>
+              <textarea id="help-message" rows={6} required value={form.message} onChange={update("message")} />
+              <button type="submit" className="help-send" disabled={loading}>
+                {loading ? "Sending..." : "Send message"}
+              </button>
+            </form>
+          )}
+        </section>
       </div>
     </div>
   );
